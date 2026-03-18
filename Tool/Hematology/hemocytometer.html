@@ -1,0 +1,3565 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hemocytometer Simulator | ATLM Education</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --clinical-blue: #1e4a7a;
+            --clinical-blue-light: #e6eff7;
+            --clinical-slate: #34495e;
+            --glass-bg: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.3);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            color: var(--clinical-slate);
+        }
+
+        /* Navbar & Branding */
+        .navbar-clinical {
+            background: linear-gradient(135deg, var(--clinical-blue), #2c3e50);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Glass Panels */
+        .glass-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(31, 38, 135, 0.07);
+        }
+
+        /* Standard Canvas Container */
+        .microscope-viewport {
+            background: #fff;
+            padding: 10px;
+            border-radius: 12px;
+            display: inline-block;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            position: relative;
+            margin: 0 auto;
+            max-width: 100%;
+            overflow: hidden;
+        }
+
+        .microscope-viewport canvas {
+            display: block;
+            border-radius: 4px;
+            cursor: crosshair;
+            background-color: #f8fbff;
+        }
+
+        .canvas-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 30px 0;
+            position: relative;
+        }
+
+        /* Custom Tabs */
+        .nav-tabs-clinical {
+            border-bottom: none;
+            gap: 10px;
+        }
+
+        .nav-tabs-clinical .nav-link {
+            border: 1px solid transparent;
+            border-radius: 8px;
+            color: var(--clinical-slate);
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .nav-tabs-clinical .nav-link.active {
+            background-color: var(--clinical-blue);
+            color: white;
+            box-shadow: 0 4px 12px rgba(30, 74, 122, 0.2);
+        }
+
+        /* Dimension Boxes */
+        .dimension-box {
+            padding: 12px;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            border-left: 5px solid transparent;
+            background: white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+            transition: transform 0.2s;
+        }
+
+        .dimension-box:hover {
+            transform: translateX(5px);
+        }
+
+        .blue-box {
+            border-left-color: #007bff;
+            background: #f0f7ff;
+        }
+
+        .yellow-box {
+            border-left-color: #ffc107;
+            background: #fffcf0;
+        }
+
+        .red-box {
+            border-left-color: #dc3545;
+            background: #fff5f5;
+        }
+
+        .green-box {
+            border-left-color: #198754;
+            background: #f0fff4;
+        }
+
+        /* Dashboard & Stats */
+        .stat-card {
+            background: white;
+            border-radius: 12px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
+            border-bottom: 3px solid var(--clinical-blue);
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--clinical-blue);
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #7f8c8d;
+        }
+
+        /* Simulation Controls Overlay */
+        .simulation-overlay {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            z-index: 105;
+        }
+
+        .canvas-controls-modern {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            z-index: 105;
+            display: flex;
+            gap: 10px;
+        }
+
+        .btn-glass {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(5px);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--clinical-slate);
+            transition: all 0.2s;
+        }
+
+        .btn-glass:hover {
+            background: var(--clinical-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        /* Mobile Adjustments */
+        @media (max-width: 991px) {
+            .microscope-viewport {
+                padding: 10px;
+                border-width: 4px;
+            }
+
+            .stat-card {
+                margin-bottom: 10px;
+            }
+        }
+
+        /* Animations */
+
+        /* Bottom Nav */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -5px 15px rgba(0, 0, 0, 0.05);
+            padding: 12px;
+            z-index: 1000;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-bottom-nav {
+                display: flex;
+                justify-content: space-around;
+            }
+
+            body {
+                padding-bottom: 80px;
+            }
+        }
+
+        .btn-glass.active {
+            background: rgba(13, 110, 253, 0.2);
+            border-color: var(--clinical-blue);
+            color: var(--clinical-blue);
+        }
+
+        /* Floating Score Animation */
+        @keyframes fade-up-out {
+            0% {
+                opacity: 0;
+                transform: translateY(0);
+            }
+
+            20% {
+                opacity: 1;
+                transform: translateY(-10px);
+            }
+
+            100% {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+        }
+
+        .floating-score {
+            position: absolute;
+            pointer-events: none;
+            color: var(--clinical-blue);
+            font-weight: bold;
+            font-size: 14px;
+            z-index: 1000;
+            animation: fade-up-out 0.8s ease-out forwards;
+            text-shadow: 0 0 4px rgba(255, 255, 255, 0.8);
+        }
+
+        .ls-1 {
+            letter-spacing: 1px;
+        }
+
+        .uppercase {
+            text-transform: uppercase;
+        }
+
+        /* Tutorial Panel */
+        .tutorial-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90%;
+            max-width: 420px;
+            z-index: 2100;
+            display: none !important;
+            box-shadow: 0 15px 50px rgba(30, 74, 122, 0.25);
+            border: 2px solid var(--clinical-blue);
+        }
+
+        .tutorial-panel.active {
+            display: block !important;
+        }
+
+        /* Tutorial Highlight */
+        .highlight {
+            position: relative;
+            z-index: 1050;
+            box-shadow: 0 0 0 9999px rgba(0, 0, 0, 0.5), 0 0 20px var(--clinical-blue) !important;
+            border-radius: 12px;
+            pointer-events: none;
+        }
+
+        /* Desktop One-Screen Layout Optimization */
+        @media (min-width: 992px) {
+            body {
+                height: 100vh;
+                overflow: hidden;
+                display: flex;
+                flex-direction: column;
+            }
+
+            .navbar-clinical {
+                flex-shrink: 0;
+            }
+
+            .main-dashboard-container {
+                flex: 1;
+                overflow: hidden;
+                padding-top: 1.5rem;
+                padding-bottom: 1rem;
+            }
+
+            .tab-content,
+            .tab-pane,
+            .tab-pane>.row {
+                height: 100%;
+            }
+
+            .viewport-column {
+                height: 100%;
+                display: flex;
+                flex-direction: column;
+                justify-content: center;
+                overflow: hidden;
+            }
+
+            .sidebar-column {
+                height: 100%;
+                overflow-y: auto;
+                padding-right: 10px;
+                scrollbar-width: thin;
+                scrollbar-color: rgba(30, 74, 122, 0.2) transparent;
+            }
+
+            .sidebar-column::-webkit-scrollbar {
+                width: 6px;
+            }
+
+            .sidebar-column::-webkit-scrollbar-thumb {
+                background-color: rgba(30, 74, 122, 0.2);
+                border-radius: 10px;
+            }
+
+            .canvas-container {
+                flex: 1;
+                padding: 0;
+                height: 0;
+                /* Allow flex to shrink/grow properly */
+                min-height: 0;
+            }
+
+            .microscope-viewport {
+                max-height: 95%;
+                width: auto !important;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .microscope-viewport canvas {
+                max-height: 100%;
+                max-width: 100%;
+                width: auto !important;
+                height: auto !important;
+            }
+
+            .glass-card {
+                margin-bottom: 1rem !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark navbar-clinical mb-4">
+        <div class="container-fluid">
+            <span class="navbar-brand mb-0 h1"><i class="bi bi-mortarboard-fill me-2"></i>ATLM Education</span>
+            <div class="d-flex">
+                <a href="../index.html" class="btn btn-outline-light btn-sm rounded-pill px-3">Home</a>
+            </div>
+        </div>
+    </nav>
+
+
+    <main class="main-dashboard-container">
+        <div class="container-fluid px-lg-5 h-100 d-flex flex-column">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h1 class="h3 mb-0 fw-bold">
+                    <i class="bi bi-grid-3x3 text-primary"></i> Hemocytometer Simulator
+                </h1>
+                <button class="btn btn-primary btn-sm rounded-pill px-3" id="tutorial-btn">
+                    <i class="bi bi-play-circle me-1"></i> Interactive Tutorial
+                </button>
+            </div>
+
+            <ul class="nav nav-tabs nav-tabs-clinical" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active px-4" id="chamber-tab" data-bs-toggle="tab" data-bs-target="#chamber"
+                        type="button" role="tab">
+                        <i class="bi bi-binoculars me-2"></i> Counting Chamber
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4" id="counter-tab" data-bs-toggle="tab" data-bs-target="#counter"
+                        type="button" role="tab">
+                        <i class="bi bi-calculator me-2"></i> Cell Counter
+                    </button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link px-4" id="help-tab" data-bs-toggle="tab" data-bs-target="#help"
+                        type="button" role="tab">
+                        <i class="bi bi-info-circle me-2"></i> How to Use
+                    </button>
+                </li>
+            </ul>
+
+            <div class="tab-content flex-grow-1" id="myTabContent">
+                <!-- Counting Chamber Tab -->
+                <div class="tab-pane fade show active" id="chamber" role="tabpanel">
+                    <div class="row mt-lg-3">
+                        <div class="col-lg-8 viewport-column">
+                            <div class="canvas-container">
+                                <div class="microscope-viewport" id="chamber-viewport">
+                                    <canvas id="hemocytometer-canvas" width="1000" height="1000"></canvas>
+
+                                    <div class="canvas-controls-modern">
+                                        <button class="btn-glass" id="fullscreen-btn" title="Fullscreen">
+                                            <i class="bi bi-fullscreen"></i>
+                                        </button>
+                                        <button class="btn-glass" id="screenshot-btn" title="Save Image">
+                                            <i class="bi bi-camera"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-lg-4 sidebar-column">
+                            <div class="glass-card p-4 mb-4">
+                                <h5 class="fw-bold mb-3"><i class="bi bi-toggles me-2 text-primary"></i> Chamber
+                                    Settings
+                                </h5>
+
+                                <div class="mb-3">
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="show-grid" checked>
+                                        <label class="form-check-label" for="show-grid">Display Grid Lines</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-2">
+                                        <input class="form-check-input" type="checkbox" id="show-colors">
+                                        <label class="form-check-label" for="show-colors">Highlight Areas</label>
+                                    </div>
+                                    <div class="form-check form-switch mb-3">
+                                        <input class="form-check-input" type="checkbox" id="show-labels" checked>
+                                        <label class="form-check-label" for="show-labels">Dimension Labels</label>
+                                    </div>
+                                </div>
+
+                                <hr>
+
+                                <h5 class="fw-bold mb-3 mt-4"><i class="bi bi-search me-2 text-primary"></i> Navigation
+                                </h5>
+                                <div class="d-flex gap-2 flex-wrap mb-3">
+                                    <button class="btn btn-primary rounded-pill btn-sm px-3" id="zoom-in-btn">
+                                        <i class="bi bi-zoom-in"></i> Zoom
+                                    </button>
+                                    <button class="btn btn-outline-primary rounded-pill btn-sm px-3"
+                                        id="zoom-reset-btn">
+                                        Reset
+                                    </button>
+                                </div>
+
+                                <div class="btn-group w-100 mb-3" role="group">
+                                    <button type="button" class="btn btn-light border" id="move-left"><i
+                                            class="bi bi-arrow-left"></i></button>
+                                    <button type="button" class="btn btn-light border" id="move-up"><i
+                                            class="bi bi-arrow-up"></i></button>
+                                    <button type="button" class="btn btn-light border" id="move-down"><i
+                                            class="bi bi-arrow-down"></i></button>
+                                    <button type="button" class="btn btn-light border" id="move-right"><i
+                                            class="bi bi-arrow-right"></i></button>
+                                </div>
+                            </div>
+
+                            <div class="glass-card p-4">
+                                <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i> Quick Stats
+                                </h5>
+                                <div class="mb-3">
+                                    <div
+                                        class="dimension-box blue-box p-2 mb-2 rounded border-start border-4 border-primary bg-light bg-opacity-50">
+                                        <small class="text-muted d-block uppercase ls-1">WBC AREA</small>
+                                        <strong>1.0 x 1.0 mm</strong>
+                                    </div>
+                                    <div
+                                        class="dimension-box red-box p-2 mb-2 rounded border-start border-4 border-danger bg-light bg-opacity-50">
+                                        <small class="text-muted d-block">RBC AREA</small>
+                                        <strong>0.2 x 0.2 mm</strong>
+                                    </div>
+                                    <div
+                                        class="dimension-box yellow-box p-2 rounded border-start border-4 border-warning bg-light bg-opacity-50">
+                                        <small class="text-muted d-block">DEPTH</small>
+                                        <strong>0.1 mm</strong>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="tab-pane fade" id="counter" role="tabpanel">
+                    <div class="row mt-lg-3">
+                        <div class="col-lg-8 viewport-column">
+                            <div class="canvas-container">
+                                <div class="microscope-viewport" id="counter-viewport">
+                                    <canvas id="counting-canvas" width="1000" height="1000"></canvas>
+
+                                    <div class="canvas-controls-modern">
+                                        <button class="btn-glass" id="counter-fullscreen-btn" title="Fullscreen">
+                                            <i class="bi bi-fullscreen"></i>
+                                        </button>
+                                        <button class="btn-glass" id="toggle-cell-animation-btn" title="Toggle Motion">
+                                            <i class="bi bi-wind"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-lg-4 sidebar-column">
+                                <!-- Test Parameters Card -->
+                                <div class="glass-card p-4 mb-4">
+                                    <h5 class="fw-bold mb-4"><i class="bi bi-beaker me-2 text-primary"></i> Test
+                                        Parameters
+                                    </h5>
+
+                                    <div class="mb-3">
+                                        <label class="form-label small fw-bold text-muted">SPECIMEN TYPE</label>
+                                        <select class="form-select border-0 bg-light rounded-pill" id="cell-type">
+                                            <optgroup label="White Blood Cells">
+                                                <option value="wbc-20x">WBC (1:20 Dilution)</option>
+                                            </optgroup>
+                                            <optgroup label="Red Blood Cells">
+                                                <option value="rbc-200x">RBC (1:200 Dilution)</option>
+                                            </optgroup>
+                                            <optgroup label="Platelets">
+                                                <option value="plt-100x">Platelets (1:100 Dilution)</option>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-muted">REFERENCE GROUP</label>
+                                        <select class="form-select border-0 bg-light rounded-pill" id="gender-select">
+                                            <option value="male">Adult Male</option>
+                                            <option value="female">Adult Female</option>
+                                        </select>
+                                    </div>
+
+                                    <hr class="opacity-10 mb-4">
+
+                                    <div class="mb-4">
+                                        <div class="d-flex justify-content-between align-items-center mb-2">
+                                            <label class="form-label small fw-bold text-muted mb-0">MICROSCOPE
+                                                ZOOM</label>
+                                            <span class="badge bg-primary rounded-pill px-2"
+                                                id="counter-zoom-value">1.0x</span>
+                                        </div>
+                                        <input type="range" class="form-range" id="counter-zoom-range" min="1" max="4"
+                                            step="0.1" value="1">
+                                    </div>
+
+                                    <div class="d-grid gap-2">
+                                        <button class="btn btn-primary rounded-pill py-2 fw-bold"
+                                            id="generate-cells-btn">
+                                            <i class="bi bi-droplet-fill me-2"></i> Prepare New Specimen
+                                        </button>
+                                        <button class="btn btn-outline-danger rounded-pill py-2 btn-sm"
+                                            id="reset-counter-btn">
+                                            <i class="bi bi-trash3 me-2"></i> Clear Count
+                                        </button>
+                                    </div>
+
+                                    <hr class="opacity-10 my-4">
+
+                                    <!-- Microscope Cabinet -->
+                                    <h6 class="small fw-bold text-muted mb-3">MICROSCOPE SETTINGS</h6>
+                                    <div class="mb-3">
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="show-grid-counter"
+                                                checked>
+                                            <label class="form-check-label small" for="show-grid-counter">Display Grid
+                                                Lines</label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="show-colors-counter">
+                                            <label class="form-check-label small" for="show-colors-counter">Highlight
+                                                Areas</label>
+                                        </div>
+                                        <div class="form-check form-switch mb-2">
+                                            <input class="form-check-input" type="checkbox" id="show-labels-counter">
+                                            <label class="form-check-label small" for="show-labels-counter">Dimension
+                                                Labels</label>
+                                        </div>
+                                    </div>
+
+                                    <!-- RBC Navigation Hub (shown conditionally via JS if possible, or always if space allows) -->
+                                    <div id="rbc-nav-hub" style="display: none;">
+                                        <hr class="opacity-10 my-4">
+                                        <h6 class="small fw-bold text-muted mb-3">RBC NAVIGATION PRESETS</h6>
+                                        <div class="d-grid gap-2 mb-2">
+                                            <button class="btn btn-outline-primary btn-sm rounded-pill"
+                                                id="zoom-center">
+                                                <i class="bi bi-bullseye me-2"></i> Center Square
+                                            </button>
+                                        </div>
+                                        <div class="row g-2">
+                                            <div class="col-6">
+                                                <button class="btn btn-outline-secondary btn-sm rounded-pill w-100"
+                                                    id="zoom-top-left">Top-Left</button>
+                                            </div>
+                                            <div class="col-6">
+                                                <button class="btn btn-outline-secondary btn-sm rounded-pill w-100"
+                                                    id="zoom-top-right">Top-Right</button>
+                                            </div>
+                                            <div class="col-6">
+                                                <button class="btn btn-outline-secondary btn-sm rounded-pill w-100"
+                                                    id="zoom-bottom-left">Bottom-L</button>
+                                            </div>
+                                            <div class="col-6">
+                                                <button class="btn btn-outline-secondary btn-sm rounded-pill w-100"
+                                                    id="zoom-bottom-right">Bottom-R</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Results Dashboard -->
+                                <div class="glass-card p-4">
+                                    <h5 class="fw-bold mb-4"><i class="bi bi-activity me-2 text-primary"></i> Results
+                                        Dashboard
+                                    </h5>
+
+                                    <div class="row g-3 mb-4">
+                                        <div class="col-6">
+                                            <div class="stat-card p-3 rounded bg-light bg-opacity-50">
+                                                <div class="stat-label small text-muted text-uppercase mb-1">Cell Count
+                                                </div>
+                                                <div class="stat-value h4 fw-bold mb-0 text-primary"
+                                                    id="cell-count-display">0
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-6">
+                                            <div class="stat-card p-3 rounded bg-light bg-opacity-50">
+                                                <div class="stat-label small text-muted text-uppercase mb-1">Dilution
+                                                </div>
+                                                <div class="stat-value h5 fw-bold mb-0" id="dilution-factor-display">
+                                                    1:20
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        class="text-center mb-4 p-4 rounded-4 bg-primary bg-opacity-10 border border-primary border-opacity-10">
+                                        <div class="stat-label small text-primary fw-bold text-uppercase mb-2">Final
+                                            Concentration</div>
+                                        <div class="d-flex align-items-baseline justify-content-center">
+                                            <span class="h1 fw-bold mb-0 text-primary"
+                                                id="final-result-display">0</span>
+                                            <span class="ms-2 text-muted" id="units-display">/µL</span>
+                                        </div>
+                                    </div>
+
+                                    <div class="normal-range-info">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <span class="small fw-bold">Normal Range</span>
+                                            <span class="small text-muted" id="normal-range-text">Loading...</span>
+                                        </div>
+                                        <div class="progress" style="height: 10px; border-radius: 5px;">
+                                            <div class="progress-bar progress-bar-striped progress-bar-animated"
+                                                id="normal-range-progress" role="progressbar" style="width: 0%"></div>
+                                        </div>
+                                    </div>
+
+                                    <!-- Clinical Interpretation Panel -->
+                                    <div id="clinical-interpretation-panel"
+                                        class="mt-4 p-3 rounded-4 bg-light border border-dashed text-center"
+                                        style="display: none;">
+                                        <div class="small fw-bold text-muted text-uppercase mb-1">Clinical Insight</div>
+                                        <div id="clinical-insight-text" class="small text-clinical">Normal specimen
+                                            detected.
+                                        </div>
+                                    </div>
+
+                                    <div class="d-grid mt-4">
+                                        <button class="btn btn-glass w-100" id="export-results-btn">
+                                            <i class="bi bi-file-earmark-arrow-down me-2"></i> Export Data Report
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+
+                    <!-- Interactive Guide Button Moved Inside Tab Content -->
+                    <div class="mt-4 mb-2 text-center">
+                        <button class="btn btn-outline-primary btn-sm rounded-pill px-4 shadow-sm"
+                            id="add-rule-example-btn">
+                            <i class="bi bi-question-circle me-1"></i> Interactive L-Rule Guide
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Help & Info Tab -->
+                <div class="tab-pane fade" id="help" role="tabpanel">
+                    <div class="row mt-lg-3 g-4">
+                        <div class="col-lg-7 sidebar-column">
+                            <div class="glass-card p-4 h-100">
+                                <h4 class="fw-bold mb-4"><i class="bi bi-book me-2 text-primary"></i> Laboratory
+                                    Protocol
+                                </h4>
+                                <p class="text-muted small">The Improved Neubauer Hemocytometer is a precision
+                                    instrument
+                                    used for counting blood cells and other particles in suspension.</p>
+
+                                <div class="accordion accordion-flush mt-4" id="helpAccordion">
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed bg-transparent fw-bold"
+                                                type="button" data-bs-toggle="collapse" data-bs-target="#protocol1">
+                                                1. Specimen Preparation
+                                            </button>
+                                        </h2>
+                                        <div id="protocol1" class="accordion-collapse collapse"
+                                            data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                Mix the blood specimen thoroughly. Dilute using appropriate fluid
+                                                (e.g.,
+                                                Turk's fluid for WBC, Hayem's for RBC). Loading should be done by
+                                                capillary action under the coverslip.
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed bg-transparent fw-bold"
+                                                type="button" data-bs-toggle="collapse" data-bs-target="#protocol2">
+                                                2. The "L-Rule" (Counting Rule)
+                                            </button>
+                                        </h2>
+                                        <div id="protocol2" class="accordion-collapse collapse"
+                                            data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                <div class="alert alert-info border-0 bg-primary bg-opacity-10 mb-0">
+                                                    <h6 class="fw-bold mb-2">The Standard L-Counting Convention:</h6>
+                                                    <ul class="mb-0 small">
+                                                        <li>Count cells that are completely within the square.</li>
+                                                        <li>Count cells that touch the <strong>top</strong> or
+                                                            <strong>left</strong> boundary lines.
+                                                        </li>
+                                                        <li><strong>Do NOT</strong> count cells touching the
+                                                            <strong>bottom</strong> or <strong>right</strong> lines.
+                                                        </li>
+                                                    </ul>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="accordion-item bg-transparent">
+                                        <h2 class="accordion-header">
+                                            <button class="accordion-button collapsed bg-transparent fw-bold"
+                                                type="button" data-bs-toggle="collapse" data-bs-target="#protocol3">
+                                                3. Calculation Formulas
+                                            </button>
+                                        </h2>
+                                        <div id="protocol3" class="accordion-collapse collapse"
+                                            data-bs-parent="#helpAccordion">
+                                            <div class="accordion-body">
+                                                Concentration (cells/μL) = (Total Cells Counted × Dilution) ÷ (Area
+                                                ×
+                                                Depth)<br>
+                                                <span class="small text-muted">Note: Standard depth is 0.1
+                                                    mm.</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5 sidebar-column">
+                        <div class="glass-card p-4 mb-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-keyboard me-2 text-primary"></i> Shortcuts
+                            </h5>
+                            <div class="d-flex flex-wrap gap-2">
+                                <span class="badge bg-light text-dark border p-2"><kbd>Arrows</kbd> Pan</span>
+                                <span class="badge bg-light text-dark border p-2"><kbd>+</kbd> / <kbd>-</kbd>
+                                    Zoom</span>
+                                <span class="badge bg-light text-dark border p-2"><kbd>G</kbd> Grid</span>
+                                <span class="badge bg-light text-dark border p-2"><kbd>L</kbd> Labels</span>
+                                <span class="badge bg-light text-dark border p-2"><kbd>R</kbd> Reset</span>
+                            </div>
+                        </div>
+                        <div class="glass-card p-4">
+                            <h5 class="fw-bold mb-3"><i class="bi bi-info-circle me-2 text-primary"></i>
+                                Reference
+                            </h5>
+                            <p class="small mb-2"><strong>WBC Normal:</strong> 4,000 - 11,000 /μL</p>
+                            <p class="small mb-2"><strong>RBC Normal (M):</strong> 4.7 - 6.1 M /μL</p>
+                            <p class="small mb-2"><strong>RBC Normal (F):</strong> 4.2 - 5.4 M /μL</p>
+                            <p class="small mb-0"><strong>Platelets:</strong> 150,000 - 450,000 /μL</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div> <!-- End Tab Content -->
+        </div> <!-- End Fluid Container -->
+    </main> <!-- End Main Dashboard -->
+
+    <!-- Tutorial Overlay -->
+    <div class="tutorial-panel glass-card p-4" id="tutorial-panel" style="display: none;">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="fw-bold m-0 text-primary" id="tutorial-title">Laboratory Induction</h5>
+            <button class="btn-close" id="tutorial-close-btn"></button>
+        </div>
+        <div id="tutorial-content" class="mb-4 text-muted small">
+            Welcome to the simulator. Let's start the induction.
+        </div>
+        <div class="progress mb-4" style="height: 6px; border-radius: 3px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" id="tutorial-progress"
+                style="width: 0%"></div>
+        </div>
+        <div class="d-flex justify-content-between">
+            <button class="btn btn-outline-secondary btn-sm rounded-pill px-3 fw-bold"
+                id="tutorial-prev-btn">PREVIOUS</button>
+            <button class="btn btn-primary btn-sm rounded-pill px-4 fw-bold" id="tutorial-next-btn">NEXT</button>
+        </div>
+    </div>
+
+    <!-- Mobile Navigation -->
+    <div class="mobile-bottom-nav">
+        <button class="btn btn-link text-decoration-none text-clinical" id="mobile-chamber-btn">
+            <i class="bi bi-binoculars fs-4"></i><br><span class="small">Grid</span>
+        </button>
+        <button class="btn btn-link text-decoration-none text-clinical" id="mobile-counter-btn">
+            <i class="bi bi-calculator fs-4"></i><br><span class="small">Counter</span>
+        </button>
+        <button class="btn btn-link text-decoration-none text-clinical" id="mobile-help-btn">
+            <i class="bi bi-info-circle fs-4"></i><br><span class="small">Help</span>
+        </button>
+    </div>
+    <!-- Bootstrap Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Hemocytometer Simulator - Consolidated Fix
+        document.addEventListener('DOMContentLoaded', function () {
+            // ===== GLOBAL VARIABLES =====
+            let zoomLevel = 1;
+            let showGrid = true;
+            let showColorExamples = false;
+            let showLabels = false;
+            let cellCount = 0;
+            let cells = [];
+            let countingArea = 'corner';
+            let gender = 'male';
+            let zoomFocusArea = null;
+            let animateCells = false;
+            let microscopeEffectEnabled = false;
+            let animationFrameId = null;
+            let isDragging = false;
+            let dragStartX = 0;
+            let dragStartY = 0;
+            let dragMoved = false;
+
+            // Canvas elements
+            const hemocytometerCanvas = document.getElementById('hemocytometer-canvas');
+            const hemoctx = hemocytometerCanvas ? hemocytometerCanvas.getContext('2d') : null;
+
+            const countingCanvas = document.getElementById('counting-canvas');
+            const countCtx = countingCanvas ? countingCanvas.getContext('2d') : null;
+
+            // Tutorial state
+            let tutorialActive = false;
+            let tutorialStep = 0;
+            const tutorialSteps = [
+                {
+                    title: "Laboratory Orientation",
+                    content: "This simulator helps you master the Improved Neubauer Hemocytometer. Let's explore the controls.",
+                    highlight: null
+                },
+                {
+                    title: "The Counting Chamber",
+                    content: "Here you can study the 3x3mm grid layout. Use the toggles to see area highlights and dimensions.",
+                    highlight: "#chamber-tab"
+                },
+                {
+                    title: "Microscope Viewport",
+                    content: "The circular frame simulates your microscope's field of view. Use Zoom to see smaller grid subdivisions.",
+                    highlight: "#chamber-viewport"
+                },
+                {
+                    title: "Cell Counter",
+                    content: "Switch here to practice actual counting. Select a cell type to begin a simulation.",
+                    highlight: "#counter-tab"
+                },
+                {
+                    title: "Results Dashboard",
+                    content: "As you click cells in the viewport, your count and calculated concentration update in real-time.",
+                    highlight: "#final-result-display"
+                },
+                {
+                    title: "Ready to Start?",
+                    content: "Finish this tutorial and try counting some WBCs or RBCs. Good luck, Doctor!",
+                    highlight: null
+                }
+            ];
+
+            // ===== UTILITY FUNCTIONS =====
+            function getGridCoordinates(canvas, clientX, clientY) {
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const canvasX = (clientX - rect.left) * scaleX;
+                const canvasY = (clientY - rect.top) * scaleY;
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+
+                let gridX, gridY;
+                if (zoomFocusArea && zoomLevel > 1) {
+                    gridX = (canvasX - centerX) / zoomLevel + centerX;
+                    gridY = (canvasY - centerY) / zoomLevel + centerY;
+
+                    const focusTranslateX = centerX / zoomLevel - zoomFocusArea.x;
+                    const focusTranslateY = centerY / zoomLevel - zoomFocusArea.y;
+
+                    gridX -= focusTranslateX;
+                    gridY -= focusTranslateY;
+                } else {
+                    gridX = canvasX;
+                    gridY = canvasY;
+                }
+
+                return { gridX, gridY, canvasX, canvasY };
+            }
+
+            function shouldCountCell(x, y, squareX, squareY, squareSize, cellRadius) {
+                if (x < squareX || x > squareX + squareSize || y < squareY || y > squareY + squareSize) {
+                    return false;
+                }
+                if (x + cellRadius >= squareX + squareSize) {
+                    return false;
+                }
+                if (y + cellRadius >= squareY + squareSize) {
+                    return false;
+                }
+                return true;
+            }
+
+            function drawCells(ctx, cells, zoomLevel) {
+                cells.forEach(cell => {
+                    ctx.beginPath();
+
+                    let baseRadius;
+                    if (cell.type.startsWith('wbc')) {
+                        baseRadius = 3.5;
+                        ctx.fillStyle = cell.counted ? '#0066cc' : '#ffffff';
+                    } else if (cell.type.startsWith('rbc')) {
+                        baseRadius = 2.5;
+                        const gradient = ctx.createRadialGradient(
+                            cell.x, cell.y, 0,
+                            cell.x, cell.y, baseRadius
+                        );
+                        gradient.addColorStop(0, '#d9534f');
+                        gradient.addColorStop(0.6, '#d9534f');
+                        gradient.addColorStop(1, '#f9f9f9');
+                        ctx.fillStyle = cell.counted ? gradient : '#ffffff';
+                    } else if (cell.type.startsWith('plt')) {
+                        baseRadius = 1.5;
+                        ctx.fillStyle = cell.counted ? '#9370db' : '#ffffff';
+                    } else {
+                        baseRadius = 2.5;
+                        ctx.fillStyle = cell.counted ? '#0066cc' : '#ffffff';
+                    }
+
+                    let drawX = cell.x;
+                    let drawY = cell.y;
+                    if (animateCells && cell.motion) {
+                        drawX += cell.motion.dx;
+                        drawY += cell.motion.dy;
+                    }
+
+                    ctx.arc(drawX, drawY, baseRadius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.lineWidth = 1 / zoomLevel;
+                    ctx.strokeStyle = cell.counted ? '#000000' : '#cc0000';
+                    ctx.stroke();
+
+                    if (zoomLevel >= 1.5) {
+                        if (cell.counted) {
+                            ctx.strokeStyle = '#00cc00';
+                            ctx.lineWidth = 1.5 / zoomLevel;
+                            const markerSize = baseRadius * 1.2;
+
+                            ctx.beginPath();
+                            ctx.moveTo(drawX - markerSize, drawY);
+                            ctx.lineTo(drawX - markerSize / 2, drawY + markerSize / 2);
+                            ctx.lineTo(drawX + markerSize, drawY - markerSize / 2);
+                            ctx.stroke();
+                        } else {
+                            ctx.strokeStyle = '#ff0000';
+                            ctx.lineWidth = 1.5 / zoomLevel;
+                            const markerSize = baseRadius * 1.2;
+
+                            ctx.beginPath();
+                            ctx.moveTo(drawX - markerSize, drawY - markerSize);
+                            ctx.lineTo(drawX + markerSize, drawY + markerSize);
+                            ctx.stroke();
+
+                            ctx.beginPath();
+                            ctx.moveTo(drawX + markerSize, drawY - markerSize);
+                            ctx.lineTo(drawX - markerSize, drawY + markerSize);
+                            ctx.stroke();
+                        }
+                    }
+                });
+            }
+
+            function drawZoomControls(ctx, width, height, zoomLevel) {
+                if (zoomLevel <= 1) return;
+
+                ctx.fillStyle = 'rgba(240, 240, 240, 0.85)';
+                ctx.fillRect(width - 110, height - 110, 100, 100);
+                ctx.strokeStyle = '#666';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(width - 110, height - 110, 100, 100);
+
+                const btnSize = 30;
+                const btnSpacing = 35;
+                const startX = width - 60;
+                const startY = height - 60;
+
+                // Up button
+                ctx.fillStyle = '#ddd';
+                ctx.beginPath();
+                ctx.moveTo(startX, startY - btnSpacing);
+                ctx.lineTo(startX - btnSize / 2, startY - btnSize / 2);
+                ctx.lineTo(startX + btnSize / 2, startY - btnSize / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Down button
+                ctx.beginPath();
+                ctx.moveTo(startX, startY + btnSpacing);
+                ctx.lineTo(startX - btnSize / 2, startY + btnSize / 2);
+                ctx.lineTo(startX + btnSize / 2, startY + btnSize / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Left button
+                ctx.beginPath();
+                ctx.moveTo(startX - btnSpacing, startY);
+                ctx.lineTo(startX - btnSize / 2, startY - btnSize / 2);
+                ctx.lineTo(startX - btnSize / 2, startY + btnSize / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Right button
+                ctx.beginPath();
+                ctx.moveTo(startX + btnSpacing, startY);
+                ctx.lineTo(startX + btnSize / 2, startY - btnSize / 2);
+                ctx.lineTo(startX + btnSize / 2, startY + btnSize / 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Center dot
+                ctx.fillStyle = '#999';
+                ctx.beginPath();
+                ctx.arc(startX, startY, 5, 0, Math.PI * 2);
+                ctx.fill();
+
+                // Zoom out button
+                ctx.fillStyle = 'rgba(220, 220, 220, 0.9)';
+                ctx.fillRect(width - 40, 10, 30, 30);
+                ctx.strokeStyle = '#333';
+                ctx.strokeRect(width - 40, 10, 30, 30);
+                ctx.fillStyle = '#000';
+                ctx.font = '20px Arial';
+                ctx.fillText('−', width - 30, 30);
+            }
+
+            function drawExampleLabels(ctx, cells, zoomLevel) {
+                if (zoomLevel < 1.5) return;
+
+                const exampleCells = cells.filter(cell => cell.isExample);
+                if (exampleCells.length === 0) return;
+
+                const demoSquare = exampleCells[0].demoSquare;
+                if (demoSquare) {
+                    ctx.setLineDash([5 / zoomLevel, 5 / zoomLevel]);
+                    ctx.lineWidth = 1 / zoomLevel;
+                    ctx.strokeStyle = '#9932CC';
+                    ctx.strokeRect(demoSquare.x, demoSquare.y, demoSquare.size, demoSquare.size);
+                    ctx.setLineDash([]);
+                }
+
+                ctx.font = (10 / zoomLevel) + 'px Arial';
+
+                exampleCells.forEach(cell => {
+                    if (!cell.label) return;
+
+                    let cellX = cell.x;
+                    let cellY = cell.y;
+                    if (animateCells && cell.motion) {
+                        cellX += cell.motion.dx;
+                        cellY += cell.motion.dy;
+                    }
+
+                    ctx.fillStyle = cell.counted ? '#009900' : '#cc0000';
+
+                    let labelX = cellX + 10 / zoomLevel;
+                    let labelY = cellY;
+
+                    if (cellX > demoSquare.x + demoSquare.size * 0.7) {
+                        labelX = cellX - 100 / zoomLevel;
+                    }
+
+                    const textWidth = ctx.measureText(cell.label).width;
+                    ctx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                    ctx.fillRect(labelX - 2 / zoomLevel, labelY - 8 / zoomLevel, textWidth + 4 / zoomLevel, 16 / zoomLevel);
+
+                    ctx.fillStyle = cell.counted ? '#009900' : '#cc0000';
+                    ctx.fillText(cell.label, labelX, labelY);
+                });
+            }
+
+            function drawMicroscopeEffect(ctx, canvas, zoomLevel) {
+                if (!microscopeEffectEnabled) return;
+
+                const centerX = canvas.width / 2;
+                const centerY = canvas.height / 2;
+                const radiusBase = Math.min(canvas.width, canvas.height) * 0.3;
+                const radius = radiusBase * zoomLevel;
+
+                ctx.save();
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.rect(0, 0, canvas.width, canvas.height);
+                ctx.closePath();
+
+                ctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                ctx.fill('evenodd');
+
+                ctx.beginPath();
+                ctx.arc(centerX, centerY, radius, 0, Math.PI * 2);
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = '#333';
+                ctx.stroke();
+
+                ctx.beginPath();
+                ctx.arc(centerX - radius * 0.5, centerY - radius * 0.5, radius * 0.1, 0, Math.PI * 2);
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.3)';
+                ctx.fill();
+
+                ctx.restore();
+            }
+
+            function initializeCellMotion(cells) {
+                cells.forEach(cell => {
+                    if (!cell.motion) {
+                        cell.motion = {
+                            dx: 0,
+                            dy: 0,
+                            speed: Math.random() * 0.2 + 0.05,
+                            angle: Math.random() * Math.PI * 2,
+                            lastUpdate: Date.now()
+                        };
+                    }
+                });
+            }
+
+            function updateCellPositions() {
+                const now = Date.now();
+
+                cells.forEach(cell => {
+                    if (!cell.motion) return;
+
+                    const deltaTime = now - (cell.motion.lastUpdate || now);
+                    cell.motion.lastUpdate = now;
+
+                    if (Math.random() < 0.05) {
+                        cell.motion.angle += (Math.random() - 0.5) * Math.PI / 2;
+                    }
+
+                    const moveFactor = deltaTime / 100;
+                    cell.motion.dx = Math.cos(cell.motion.angle) * cell.motion.speed * moveFactor;
+                    cell.motion.dy = Math.sin(cell.motion.angle) * cell.motion.speed * moveFactor;
+
+                    const maxDisplacement = 3;
+                    if (Math.abs(cell.motion.dx) > maxDisplacement) {
+                        cell.motion.dx = Math.sign(cell.motion.dx) * maxDisplacement;
+                    }
+                    if (Math.abs(cell.motion.dy) > maxDisplacement) {
+                        cell.motion.dy = Math.sign(cell.motion.dy) * maxDisplacement;
+                    }
+                });
+            }
+
+            function animateCellsLoop() {
+                if (!animateCells) {
+                    cancelAnimationFrame(animationFrameId);
+                    animationFrameId = null;
+                    return;
+                }
+
+                updateCellPositions();
+                drawCountingGrid();
+                animationFrameId = requestAnimationFrame(animateCellsLoop);
+            }
+
+            function toggleCellAnimation() {
+                animateCells = !animateCells;
+
+                if (animateCells) {
+                    initializeCellMotion(cells);
+                    if (!animationFrameId) {
+                        animationFrameId = requestAnimationFrame(animateCellsLoop);
+                    }
+                } else {
+                    if (animationFrameId) {
+                        cancelAnimationFrame(animationFrameId);
+                        animationFrameId = null;
+                    }
+
+                    cells.forEach(cell => {
+                        if (cell.motion) {
+                            cell.motion.dx = 0;
+                            cell.motion.dy = 0;
+                        }
+                    });
+
+                    drawCountingGrid();
+                }
+            }
+
+            function toggleMicroscopeEffect() {
+                microscopeEffectEnabled = !microscopeEffectEnabled;
+
+                const toggleMicroscopeBtn = document.getElementById('toggle-microscope-btn');
+                if (toggleMicroscopeBtn) {
+                    toggleMicroscopeBtn.innerHTML = microscopeEffectEnabled ?
+                        '<i class="bi bi-eye-slash"></i>' :
+                        '<i class="bi bi-eye"></i>';
+                }
+
+                const microscopeOverlay = document.getElementById('microscope-overlay');
+                if (microscopeOverlay) {
+                    if (microscopeEffectEnabled) {
+                        microscopeOverlay.classList.add('active');
+                    } else {
+                        microscopeOverlay.classList.remove('active');
+                    }
+                }
+
+                drawHemocytometer();
+            }
+
+            function saveResults() {
+                const countedCells = cells.filter(cell => cell.counted).length;
+
+                const cellType = document.getElementById('cell-type') ?
+                    document.getElementById('cell-type').value : 'unknown';
+
+                const dilutionFactor = document.getElementById('dilution-factor') ?
+                    parseInt(document.getElementById('dilution-factor').textContent) : 0;
+
+                const concentration = document.getElementById('concentration') ?
+                    document.getElementById('concentration').textContent : '0 cells/μL';
+
+                const countingArea = document.getElementById('counting-area-text') ?
+                    document.getElementById('counting-area-text').textContent : 'Unknown';
+
+                const normalRange = document.getElementById('normal-range') ?
+                    document.getElementById('normal-range').textContent : 'Unknown';
+
+                const csvContent = [
+                    'Hemocytometer Counting Results',
+                    `Date,${new Date().toLocaleString()}`,
+                    `Cell Type,${cellType}`,
+                    `Counting Area,${countingArea}`,
+                    `Dilution Factor,${dilutionFactor}`,
+                    `Cells Counted,${countedCells}`,
+                    `Calculated Concentration,${concentration}`,
+                    `Normal Range,${normalRange}`
+                ].join('\n');
+
+                const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(blob);
+                const link = document.createElement('a');
+                link.setAttribute('href', url);
+                link.setAttribute('download', `hemocytometer_results_${new Date().toISOString().slice(0, 10)}.csv`);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            function takeScreenshot(canvas, filename) {
+                const imgData = canvas.toDataURL('image/png');
+
+                const link = document.createElement('a');
+                link.setAttribute('href', imgData);
+                link.setAttribute('download', filename);
+                link.style.visibility = 'hidden';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+
+            function toggleCanvasFullscreen(canvas) {
+                if (!canvas) return;
+
+                if (!document.fullscreenElement) {
+                    canvas.requestFullscreen().catch(err => {
+                        console.error(`Error attempting to enable fullscreen: ${err.message}`);
+                    });
+                } else {
+                    document.exitFullscreen();
+                }
+            }
+
+            function showTutorialStep(step) {
+                const tutorialPanel = document.getElementById('tutorial-panel');
+                const tutorialTitle = document.getElementById('tutorial-title');
+                const tutorialContent = document.getElementById('tutorial-content');
+                const tutorialProgress = document.getElementById('tutorial-progress');
+
+                if (!tutorialPanel || !tutorialTitle || !tutorialContent || !tutorialProgress) return;
+
+                if (step < 0) step = 0;
+                if (step >= tutorialSteps.length) step = tutorialSteps.length - 1;
+
+                tutorialStep = step;
+
+                tutorialTitle.textContent = tutorialSteps[step].title;
+                tutorialContent.textContent = tutorialSteps[step].content;
+
+                const progressPercent = (step / (tutorialSteps.length - 1)) * 100;
+                tutorialProgress.style.width = `${progressPercent}%`;
+
+                const previousHighlight = document.querySelector('.highlight');
+                if (previousHighlight) {
+                    previousHighlight.classList.remove('highlight');
+                }
+
+                if (tutorialSteps[step].highlight) {
+                    const highlightElement = document.querySelector(tutorialSteps[step].highlight);
+                    if (highlightElement) {
+                        // Auto-switch tabs if the highlighted element is inside an inactive tab
+                        const pane = highlightElement.closest('.tab-pane');
+                        if (pane && !pane.classList.contains('active')) {
+                            const tabBtn = document.querySelector(`button[data-bs-target="#${pane.id}"]`);
+                            if (tabBtn) {
+                                const bootstrapTab = bootstrap.Tab.getOrCreateInstance(tabBtn);
+                                bootstrapTab.show();
+                            }
+                        }
+
+                        highlightElement.classList.add('highlight');
+                        highlightElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                }
+
+                tutorialPanel.classList.add('active');
+                tutorialPanel.style.display = 'block';
+            }
+
+            function startTutorial() {
+                tutorialActive = true;
+                tutorialStep = 0;
+                showTutorialStep(0);
+            }
+
+            function endTutorial() {
+                tutorialActive = false;
+                const tutorialPanel = document.getElementById('tutorial-panel');
+                if (tutorialPanel) {
+                    tutorialPanel.classList.remove('active');
+                    tutorialPanel.style.display = 'none';
+                }
+
+                const highlight = document.querySelector('.highlight');
+                if (highlight) {
+                    highlight.classList.remove('highlight');
+                }
+            }
+
+            // ===== DRAWING FUNCTIONS =====
+
+            function drawHemocytometer() {
+                if (!hemoctx) return;
+
+                hemoctx.clearRect(0, 0, hemocytometerCanvas.width, hemocytometerCanvas.height);
+                hemoctx.fillStyle = '#f8f9fa';
+                hemoctx.fillRect(0, 0, hemocytometerCanvas.width, hemocytometerCanvas.height);
+
+                if (!showGrid) {
+                    if (microscopeEffectEnabled) {
+                        drawMicroscopeEffect(hemoctx, hemocytometerCanvas, zoomLevel);
+                    }
+                    return;
+                }
+
+                const centerX = hemocytometerCanvas.width / 2;
+                const centerY = hemocytometerCanvas.height / 2;
+
+                const baseGridSize = Math.min(hemocytometerCanvas.width, hemocytometerCanvas.height) * 0.8;
+                const gridSize = baseGridSize;
+                const squareSize = gridSize / 3;
+
+                const offsetX = centerX - (gridSize / 2);
+                const offsetY = centerY - (gridSize / 2);
+
+                hemoctx.save();
+                hemoctx.translate(centerX, centerY);
+                hemoctx.scale(zoomLevel, zoomLevel);
+                hemoctx.translate(-centerX, -centerY);
+
+                if (zoomFocusArea && zoomLevel > 1) {
+                    const focusTranslateX = centerX / zoomLevel - zoomFocusArea.x;
+                    const focusTranslateY = centerY / zoomLevel - zoomFocusArea.y;
+                    hemoctx.translate(focusTranslateX, focusTranslateY);
+                }
+
+                if (showColorExamples) {
+                    // Blue example (1mm x 1mm)
+                    hemoctx.fillStyle = 'rgba(0, 0, 255, 0.2)';
+                    hemoctx.fillRect(offsetX, offsetY, squareSize, squareSize);
+
+                    // Yellow example (0.25mm x 0.25mm)
+                    hemoctx.fillStyle = 'rgba(255, 255, 0, 0.2)';
+                    const cornerSquareSize = squareSize / 4;
+                    hemoctx.fillRect(
+                        offsetX + gridSize - squareSize,
+                        offsetY,
+                        cornerSquareSize,
+                        cornerSquareSize
+                    );
+
+                    // Red example (0.2mm x 0.2mm)
+                    hemoctx.fillStyle = 'rgba(255, 0, 0, 0.2)';
+                    const centerSquareSize = squareSize / 5;
+                    hemoctx.fillRect(
+                        offsetX + squareSize,
+                        offsetY + squareSize,
+                        centerSquareSize,
+                        centerSquareSize
+                    );
+
+                    // Green example (0.05mm x 0.05mm)
+                    hemoctx.fillStyle = 'rgba(0, 255, 0, 0.2)';
+                    const subSquareSize = centerSquareSize / 4;
+                    hemoctx.fillRect(
+                        offsetX + squareSize + 3 * centerSquareSize,
+                        offsetY + squareSize + 2 * centerSquareSize,
+                        subSquareSize,
+                        subSquareSize
+                    );
+                }
+
+                // Draw main 3x3 grid
+                hemoctx.strokeStyle = '#000';
+                hemoctx.lineWidth = 2 / zoomLevel;
+
+                for (let i = 0; i <= 3; i++) {
+                    const pos = offsetX + (i * squareSize);
+
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(pos, offsetY);
+                    hemoctx.lineTo(pos, offsetY + gridSize);
+                    hemoctx.stroke();
+
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(offsetX, offsetY + (i * squareSize));
+                    hemoctx.lineTo(offsetX + gridSize, offsetY + (i * squareSize));
+                    hemoctx.stroke();
+                }
+
+                // Helper function for subdivisions
+                function drawSubdivisions(startX, startY, areaSize, divisions, lineWidth) {
+                    const subSize = areaSize / divisions;
+
+                    hemoctx.lineWidth = lineWidth / zoomLevel;
+
+                    for (let i = 1; i < divisions; i++) {
+                        // Vertical lines
+                        hemoctx.beginPath();
+                        hemoctx.moveTo(startX + (i * subSize), startY);
+                        hemoctx.lineTo(startX + (i * subSize), startY + areaSize);
+                        hemoctx.stroke();
+
+                        // Horizontal lines
+                        hemoctx.beginPath();
+                        hemoctx.moveTo(startX, startY + (i * subSize));
+                        hemoctx.lineTo(startX + areaSize, startY + (i * subSize));
+                        hemoctx.stroke();
+                    }
+                }
+
+                // Draw corner squares
+                drawSubdivisions(offsetX, offsetY, squareSize, 4, 0.7); // Top-left
+                drawSubdivisions(offsetX + gridSize - squareSize, offsetY, squareSize, 4, 0.7); // Top-right
+                drawSubdivisions(offsetX, offsetY + gridSize - squareSize, squareSize, 4, 0.7); // Bottom-left
+                drawSubdivisions(offsetX + gridSize - squareSize, offsetY + gridSize - squareSize, squareSize, 4, 0.7); // Bottom-right
+
+                // Draw middle divisions
+                const topMiddleX = offsetX + squareSize;
+                const topMiddleY = offsetY;
+                hemoctx.lineWidth = 0.5 / zoomLevel;
+
+                for (let i = 1; i < 20; i++) {
+                    // Top middle - vertical lines
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(topMiddleX + (i * (squareSize / 20)), topMiddleY);
+                    hemoctx.lineTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + squareSize);
+                    hemoctx.stroke();
+
+                    // Bottom middle - vertical lines
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + 2 * squareSize);
+                    hemoctx.lineTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + 3 * squareSize);
+                    hemoctx.stroke();
+                }
+
+                const leftMiddleX = offsetX;
+                const leftMiddleY = offsetY + squareSize;
+
+                for (let i = 1; i < 20; i++) {
+                    // Left middle - horizontal lines
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(leftMiddleX, leftMiddleY + (i * (squareSize / 20)));
+                    hemoctx.lineTo(leftMiddleX + squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    hemoctx.stroke();
+
+                    // Right middle - horizontal lines
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(leftMiddleX + 2 * squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    hemoctx.lineTo(leftMiddleX + 3 * squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    hemoctx.stroke();
+                }
+
+                // Draw center grid
+                const centerStartX = offsetX + squareSize;
+                const centerStartY = offsetY + squareSize;
+
+                hemoctx.lineWidth = 1 / zoomLevel;
+
+                for (let i = 0; i <= 5; i++) {
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(centerStartX + (i * squareSize / 5), centerStartY);
+                    hemoctx.lineTo(centerStartX + (i * squareSize / 5), centerStartY + squareSize);
+                    hemoctx.stroke();
+                }
+
+                for (let i = 0; i <= 5; i++) {
+                    hemoctx.beginPath();
+                    hemoctx.moveTo(centerStartX, centerStartY + (i * squareSize / 5));
+                    hemoctx.lineTo(centerStartX + squareSize, centerStartY + (i * squareSize / 5));
+                    hemoctx.stroke();
+                }
+
+                // Draw center subdivisions
+                const centerSubSquareSize = squareSize / 5;
+                hemoctx.lineWidth = 0.3 / zoomLevel;
+
+                for (let row = 0; row < 5; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        const subStartX = centerStartX + (col * centerSubSquareSize);
+                        const subStartY = centerStartY + (row * centerSubSquareSize);
+
+                        for (let i = 1; i < 4; i++) {
+                            hemoctx.beginPath();
+                            hemoctx.moveTo(subStartX + (i * centerSubSquareSize / 4), subStartY);
+                            hemoctx.lineTo(subStartX + (i * centerSubSquareSize / 4), subStartY + centerSubSquareSize);
+                            hemoctx.stroke();
+                        }
+
+                        for (let i = 1; i < 4; i++) {
+                            hemoctx.beginPath();
+                            hemoctx.moveTo(subStartX, subStartY + (i * centerSubSquareSize / 4));
+                            hemoctx.lineTo(subStartX + centerSubSquareSize, subStartY + (i * centerSubSquareSize / 4));
+                            hemoctx.stroke();
+                        }
+                    }
+                }
+
+                // Add labels
+                if (showLabels || showColorExamples) {
+                    hemoctx.fillStyle = 'black';
+                    hemoctx.font = Math.max(10, 10 / zoomLevel) + 'px Arial';
+
+                    if (showColorExamples) {
+                        hemoctx.fillText('1mm x 1mm', offsetX + 5, offsetY + 15);
+                        hemoctx.fillText('0.25mm x 0.25mm', offsetX + gridSize - squareSize + 2, offsetY + 10);
+                        hemoctx.fillText('0.2mm x 0.2mm', offsetX + squareSize + 2, offsetY + squareSize + 10);
+
+                        const centerSquareSize = squareSize / 5;
+                        const greenLabelX = offsetX + squareSize + 3 * centerSquareSize;
+                        const greenLabelY = offsetY + squareSize + 1.8 * centerSquareSize - 10;
+
+                        const greenText = '0.05mm x 0.05mm';
+                        const textWidth = hemoctx.measureText(greenText).width;
+                        hemoctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+                        hemoctx.fillRect(greenLabelX - 2, greenLabelY - 10, textWidth + 4, 14);
+
+                        hemoctx.fillStyle = 'black';
+                        hemoctx.fillText(greenText, greenLabelX, greenLabelY);
+                    }
+
+                    if (showLabels) {
+                        // RBC labels
+                        hemoctx.fillStyle = 'rgba(255, 0, 0, 0.8)';
+                        const centerSubSquareSize = squareSize / 5;
+
+                        hemoctx.fillText('RBC', centerStartX + 2 * centerSubSquareSize + 3, centerStartY + 2 * centerSubSquareSize + 12);
+                        hemoctx.fillText('RBC', centerStartX + 3, centerStartY + 12);
+                        hemoctx.fillText('RBC', centerStartX + 4 * centerSubSquareSize + 3, centerStartY + 12);
+                        hemoctx.fillText('RBC', centerStartX + 3, centerStartY + 4 * centerSubSquareSize + 12);
+                        hemoctx.fillText('RBC', centerStartX + 4 * centerSubSquareSize + 3, centerStartY + 4 * centerSubSquareSize + 12);
+
+                        // WBC labels
+                        hemoctx.fillStyle = 'rgba(0, 0, 255, 0.8)';
+                        hemoctx.fillText('WBC', offsetX + 5, offsetY + 35);
+                        hemoctx.fillText('WBC', offsetX + gridSize - squareSize + 5, offsetY + 35);
+                        hemoctx.fillText('WBC', offsetX + 5, offsetY + gridSize - squareSize + 35);
+                        hemoctx.fillText('WBC', offsetX + gridSize - squareSize + 5, offsetY + gridSize - squareSize + 35);
+                    }
+                }
+
+                // Add general labels
+                hemoctx.fillStyle = '#000';
+                hemoctx.font = (12 / zoomLevel) + 'px Arial';
+                hemoctx.fillText('3 mm', offsetX + gridSize + 5, centerY);
+                hemoctx.fillText('3 mm', centerX, offsetY + gridSize + 15);
+
+                // Add depth label
+                hemoctx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                hemoctx.fillRect(centerX - 45, offsetY - 20, 90, 18);
+                hemoctx.fillStyle = '#fff';
+                hemoctx.fillText('Depth: 0.1 mm', centerX - 40, offsetY - 7);
+
+                hemoctx.restore();
+
+                // Draw microscope effect
+                if (microscopeEffectEnabled) {
+                    drawMicroscopeEffect(hemoctx, hemocytometerCanvas, zoomLevel);
+                }
+            }
+
+            function drawCountingGrid() {
+                if (!countCtx) return;
+
+                // Clear canvas
+                countCtx.clearRect(0, 0, countingCanvas.width, countingCanvas.height);
+                countCtx.fillStyle = '#f8f9fa';
+                countCtx.fillRect(0, 0, countingCanvas.width, countingCanvas.height);
+
+                const centerX = countingCanvas.width / 2;
+                const centerY = countingCanvas.height / 2;
+                const gridSize = Math.min(countingCanvas.width, countingCanvas.height) * 0.8;
+                const squareSize = gridSize / 3;
+
+                // Save context state
+                countCtx.save();
+
+                // Apply transformations
+                countCtx.translate(centerX, centerY);
+                countCtx.scale(zoomLevel, zoomLevel);
+                countCtx.translate(-centerX, -centerY);
+
+                if (zoomFocusArea && zoomLevel > 1) {
+                    const focusTranslateX = centerX / zoomLevel - zoomFocusArea.x;
+                    const focusTranslateY = centerY / zoomLevel - zoomFocusArea.y;
+                    countCtx.translate(focusTranslateX, focusTranslateY);
+                }
+
+                // Calculate grid offsets
+                const offsetX = centerX - (gridSize / 2);
+                const offsetY = centerY - (gridSize / 2);
+
+                // Draw main grid
+                countCtx.strokeStyle = '#000';
+                countCtx.lineWidth = 2 / zoomLevel;
+
+                for (let i = 0; i <= 3; i++) {
+                    countCtx.beginPath();
+                    countCtx.moveTo(offsetX + (i * squareSize), offsetY);
+                    countCtx.lineTo(offsetX + (i * squareSize), offsetY + gridSize);
+                    countCtx.stroke();
+                }
+
+                for (let i = 0; i <= 3; i++) {
+                    countCtx.beginPath();
+                    countCtx.moveTo(offsetX, offsetY + (i * squareSize));
+                    countCtx.lineTo(offsetX + gridSize, offsetY + (i * squareSize));
+                    countCtx.stroke();
+                }
+
+                // Draw subdivisions
+                function drawSubdivisions(startX, startY, areaSize, divisions, lineWidth) {
+                    const subSize = areaSize / divisions;
+
+                    countCtx.lineWidth = lineWidth / zoomLevel;
+
+                    for (let i = 1; i < divisions; i++) {
+                        countCtx.beginPath();
+                        countCtx.moveTo(startX + (i * subSize), startY);
+                        countCtx.lineTo(startX + (i * subSize), startY + areaSize);
+                        countCtx.stroke();
+
+                        countCtx.beginPath();
+                        countCtx.moveTo(startX, startY + (i * subSize));
+                        countCtx.lineTo(startX + areaSize, startY + (i * subSize));
+                        countCtx.stroke();
+                    }
+                }
+
+                // Define corner squares
+                const cornerSquares = [
+                    { x: offsetX, y: offsetY }, // Top-left
+                    { x: offsetX + gridSize - squareSize, y: offsetY }, // Top-right
+                    { x: offsetX, y: offsetY + gridSize - squareSize }, // Bottom-left
+                    { x: offsetX + gridSize - squareSize, y: offsetY + gridSize - squareSize } // Bottom-right
+                ];
+
+                // Draw corner subdivisions
+                cornerSquares.forEach(corner => {
+                    drawSubdivisions(corner.x, corner.y, squareSize, 4, 0.7);
+                });
+
+                // Draw middle divisions
+                const topMiddleX = offsetX + squareSize;
+                const topMiddleY = offsetY;
+                countCtx.lineWidth = 0.5 / zoomLevel;
+
+                for (let i = 1; i < 20; i++) {
+                    // Top middle
+                    countCtx.beginPath();
+                    countCtx.moveTo(topMiddleX + (i * (squareSize / 20)), topMiddleY);
+                    countCtx.lineTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + squareSize);
+                    countCtx.stroke();
+
+                    // Bottom middle
+                    countCtx.beginPath();
+                    countCtx.moveTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + 2 * squareSize);
+                    countCtx.lineTo(topMiddleX + (i * (squareSize / 20)), topMiddleY + 3 * squareSize);
+                    countCtx.stroke();
+                }
+
+                const leftMiddleX = offsetX;
+                const leftMiddleY = offsetY + squareSize;
+
+                for (let i = 1; i < 20; i++) {
+                    // Left middle
+                    countCtx.beginPath();
+                    countCtx.moveTo(leftMiddleX, leftMiddleY + (i * (squareSize / 20)));
+                    countCtx.lineTo(leftMiddleX + squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    countCtx.stroke();
+
+                    // Right middle
+                    countCtx.beginPath();
+                    countCtx.moveTo(leftMiddleX + 2 * squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    countCtx.lineTo(leftMiddleX + 3 * squareSize, leftMiddleY + (i * (squareSize / 20)));
+                    countCtx.stroke();
+                }
+
+                // Draw center grid
+                const centerStartX = offsetX + squareSize;
+                const centerStartY = offsetY + squareSize;
+
+                countCtx.lineWidth = 1 / zoomLevel;
+
+                for (let i = 0; i <= 5; i++) {
+                    countCtx.beginPath();
+                    countCtx.moveTo(centerStartX + (i * squareSize / 5), centerStartY);
+                    countCtx.lineTo(centerStartX + (i * squareSize / 5), centerStartY + squareSize);
+                    countCtx.stroke();
+                }
+
+                for (let i = 0; i <= 5; i++) {
+                    countCtx.beginPath();
+                    countCtx.moveTo(centerStartX, centerStartY + (i * squareSize / 5));
+                    countCtx.lineTo(centerStartX + squareSize, centerStartY + (i * squareSize / 5));
+                    countCtx.stroke();
+                }
+
+                // Draw center subdivisions
+                const centerSubSquareSize = squareSize / 5;
+                countCtx.lineWidth = 0.3 / zoomLevel;
+
+                for (let row = 0; row < 5; row++) {
+                    for (let col = 0; col < 5; col++) {
+                        const subStartX = centerStartX + (col * centerSubSquareSize);
+                        const subStartY = centerStartY + (row * centerSubSquareSize);
+
+                        for (let i = 1; i < 4; i++) {
+                            countCtx.beginPath();
+                            countCtx.moveTo(subStartX + (i * centerSubSquareSize / 4), subStartY);
+                            countCtx.lineTo(subStartX + (i * centerSubSquareSize / 4), subStartY + centerSubSquareSize);
+                            countCtx.stroke();
+                        }
+
+                        for (let i = 1; i < 4; i++) {
+                            countCtx.beginPath();
+                            countCtx.moveTo(subStartX, subStartY + (i * centerSubSquareSize / 4));
+                            countCtx.lineTo(subStartX + centerSubSquareSize, subStartY + (i * centerSubSquareSize / 4));
+                            countCtx.stroke();
+                        }
+                    }
+                }
+
+                // Highlight counting areas
+                const rbcCountingSquares = [
+                    { x: centerStartX + 2 * centerSubSquareSize, y: centerStartY + 2 * centerSubSquareSize }, // Center
+                    { x: centerStartX, y: centerStartY }, // Top-left
+                    { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY }, // Top-right
+                    { x: centerStartX, y: centerStartY + 4 * centerSubSquareSize }, // Bottom-left
+                    { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY + 4 * centerSubSquareSize } // Bottom-right
+                ];
+
+                if (countingArea === 'center') {
+                    // Highlight RBC squares
+                    countCtx.fillStyle = 'rgba(255, 235, 59, 0.3)';
+                    rbcCountingSquares.forEach(square => {
+                        countCtx.fillRect(square.x, square.y, centerSubSquareSize, centerSubSquareSize);
+
+                        if (zoomLevel >= 2) {
+                            countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                            countCtx.font = (8 / zoomLevel) + 'px Arial';
+                            countCtx.fillText('Count', square.x + centerSubSquareSize / 2 - 15 / zoomLevel, square.y + centerSubSquareSize / 2);
+                            countCtx.fillStyle = 'rgba(255, 235, 59, 0.3)';
+                        }
+                    });
+
+                    countCtx.strokeStyle = '#ff9900';
+                    countCtx.lineWidth = 1.5 / zoomLevel;
+                    rbcCountingSquares.forEach(square => {
+                        countCtx.strokeRect(square.x, square.y, centerSubSquareSize, centerSubSquareSize);
+                    });
+                } else {
+                    // Highlight WBC squares
+                    countCtx.fillStyle = 'rgba(133, 164, 247, 0.3)';
+                    cornerSquares.forEach(corner => {
+                        countCtx.fillRect(corner.x, corner.y, squareSize, squareSize);
+
+                        if (zoomLevel >= 1.5) {
+                            countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                            countCtx.font = (12 / zoomLevel) + 'px Arial';
+                            countCtx.fillText('WBC Count', corner.x + squareSize / 2 - 40 / zoomLevel, corner.y + squareSize / 2);
+                            countCtx.fillStyle = 'rgba(133, 164, 247, 0.3)';
+                        }
+                    });
+
+                    countCtx.strokeStyle = '#4285f4';
+                    countCtx.lineWidth = 1.5 / zoomLevel;
+                    cornerSquares.forEach(corner => {
+                        countCtx.strokeRect(corner.x, corner.y, squareSize, squareSize);
+                    });
+                }
+
+                // Draw L rule indicators
+                if (countingArea === 'corner' || countingArea === 'center') {
+                    let activeSquare;
+                    let squareDim;
+
+                    if (countingArea === 'corner') {
+                        activeSquare = cornerSquares[0];
+                        squareDim = squareSize;
+                    } else {
+                        activeSquare = {
+                            x: centerStartX + 2 * centerSubSquareSize,
+                            y: centerStartY + 2 * centerSubSquareSize
+                        };
+                        squareDim = centerSubSquareSize;
+                    }
+
+                    const offset = 5 / zoomLevel;
+
+                    // Top border - counted
+                    countCtx.strokeStyle = '#0a0';
+                    countCtx.lineWidth = 2 / zoomLevel;
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim * 0.1, activeSquare.y - offset);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.9, activeSquare.y - offset);
+                    countCtx.stroke();
+
+                    // Add checkmark
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim * 0.5 - 5 / zoomLevel, activeSquare.y - offset - 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.5, activeSquare.y - offset);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.5 + 8 / zoomLevel, activeSquare.y - offset - 8 / zoomLevel);
+                    countCtx.stroke();
+
+                    // Left border - counted
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x - offset, activeSquare.y + squareDim * 0.1);
+                    countCtx.lineTo(activeSquare.x - offset, activeSquare.y + squareDim * 0.9);
+                    countCtx.stroke();
+
+                    // Add checkmark
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x - offset - 5 / zoomLevel, activeSquare.y + squareDim * 0.5 - 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x - offset, activeSquare.y + squareDim * 0.5);
+                    countCtx.lineTo(activeSquare.x - offset - 8 / zoomLevel, activeSquare.y + squareDim * 0.5 + 8 / zoomLevel);
+                    countCtx.stroke();
+
+                    // Right border - NOT counted
+                    countCtx.strokeStyle = '#f00';
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim + offset, activeSquare.y + squareDim * 0.1);
+                    countCtx.lineTo(activeSquare.x + squareDim + offset, activeSquare.y + squareDim * 0.9);
+                    countCtx.stroke();
+
+                    // Add X
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim + offset - 5 / zoomLevel, activeSquare.y + squareDim * 0.5 - 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x + squareDim + offset + 5 / zoomLevel, activeSquare.y + squareDim * 0.5 + 5 / zoomLevel);
+                    countCtx.stroke();
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim + offset - 5 / zoomLevel, activeSquare.y + squareDim * 0.5 + 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x + squareDim + offset + 5 / zoomLevel, activeSquare.y + squareDim * 0.5 - 5 / zoomLevel);
+                    countCtx.stroke();
+
+                    // Bottom border - NOT counted
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim * 0.1, activeSquare.y + squareDim + offset);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.9, activeSquare.y + squareDim + offset);
+                    countCtx.stroke();
+
+                    // Add X
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim * 0.5 - 5 / zoomLevel, activeSquare.y + squareDim + offset - 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.5 + 5 / zoomLevel, activeSquare.y + squareDim + offset + 5 / zoomLevel);
+                    countCtx.stroke();
+                    countCtx.beginPath();
+                    countCtx.moveTo(activeSquare.x + squareDim * 0.5 - 5 / zoomLevel, activeSquare.y + squareDim + offset + 5 / zoomLevel);
+                    countCtx.lineTo(activeSquare.x + squareDim * 0.5 + 5 / zoomLevel, activeSquare.y + squareDim + offset - 5 / zoomLevel);
+                    countCtx.stroke();
+
+                    // Label
+                    if (zoomLevel >= 2) {
+                        countCtx.fillStyle = 'rgba(255, 255, 255, 0.8)';
+                        countCtx.fillRect(
+                            activeSquare.x - 60 / zoomLevel,
+                            activeSquare.y - 25 / zoomLevel,
+                            120 / zoomLevel,
+                            20 / zoomLevel
+                        );
+                        countCtx.fillStyle = '#000';
+                        countCtx.font = (10 / zoomLevel) + 'px Arial';
+                        countCtx.fillText(
+                            '"L Rule": Count top & left edges only',
+                            activeSquare.x - 55 / zoomLevel,
+                            activeSquare.y - 10 / zoomLevel
+                        );
+                    }
+                }
+
+                // Draw cells
+                drawCells(countCtx, cells, zoomLevel);
+                drawExampleLabels(countCtx, cells, zoomLevel);
+
+                countCtx.restore();
+
+                // Draw UI elements
+                countCtx.font = '14px Arial';
+                countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                countCtx.fillRect(10, 10, 100, 28);
+                countCtx.fillStyle = '#fff';
+                countCtx.fillText(`Zoom: ${zoomLevel.toFixed(1)}x`, 15, 28);
+
+                if (zoomLevel > 1) {
+                    countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    countCtx.fillRect(10, 45, 280, 25);
+                    countCtx.fillStyle = '#fff';
+                    countCtx.fillText('Use arrow keys or navigation buttons to move', 15, 62);
+
+                    drawZoomControls(countCtx, countingCanvas.width, countingCanvas.height, zoomLevel);
+                }
+
+                if (zoomFocusArea && zoomFocusArea.label && zoomLevel > 1) {
+                    countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                    countCtx.fillRect(countingCanvas.width - 150, 10, 140, 30);
+                    countCtx.fillStyle = '#fff';
+                    countCtx.fillText(`Area: ${zoomFocusArea.label}`, countingCanvas.width - 140, 30);
+                }
+
+                // Draw cell count
+                countCtx.fillStyle = 'rgba(0, 0, 0, 0.7)';
+                countCtx.fillRect(10, countingCanvas.height - 40, 160, 30);
+                countCtx.fillStyle = '#fff';
+
+                const countedCells = cells.filter(cell => cell.counted).length;
+                countCtx.fillText(`Cell Count: ${countedCells}`, 15, countingCanvas.height - 18);
+            }
+
+            // ===== INTERACTION FUNCTIONS =====
+
+            function triggerFloatingScore(x, y, text, color) {
+                const container = document.querySelector('.canvas-container');
+                if (!container) return;
+
+                const scoreEl = document.createElement('div');
+                scoreEl.className = 'floating-score';
+                scoreEl.textContent = text;
+                if (color) scoreEl.style.color = color;
+
+                // Position relative to click on canvas
+                scoreEl.style.left = x + 'px';
+                scoreEl.style.top = y + 'px';
+
+                container.appendChild(scoreEl);
+
+                setTimeout(() => {
+                    scoreEl.remove();
+                }, 800);
+            }
+
+            function updateCellCount() {
+                const cellCountEl = document.getElementById('cell-count-display');
+                const dilutionFactorEl = document.getElementById('dilution-factor-display');
+                const concentrationEl = document.getElementById('final-result-display');
+                const normalRangeProgressEl = document.getElementById('normal-range-progress');
+
+                if (!cellCountEl || !dilutionFactorEl || !concentrationEl) return;
+
+                const actualCount = cells.filter(cell => cell.counted).length;
+                cellCountEl.textContent = actualCount;
+
+                const cellTypeSelect = document.getElementById('cell-type');
+                if (!cellTypeSelect) return;
+
+                const cellType = cellTypeSelect.value;
+
+                let dilutionFactor;
+                switch (cellType) {
+                    case 'wbc-10x': dilutionFactor = 10; break;
+                    case 'wbc-20x': dilutionFactor = 20; break;
+                    case 'rbc-100x': dilutionFactor = 100; break;
+                    case 'rbc-200x': dilutionFactor = 200; break;
+                    case 'plt-100x': dilutionFactor = 100; break;
+                    default: dilutionFactor = 10;
+                }
+
+                dilutionFactorEl.textContent = '1:' + dilutionFactor;
+
+                let concentration = 0;
+                let volume = 0;
+                let unit = 'cells/μL';
+
+                if (cellType.startsWith('wbc')) {
+                    volume = 0.4;
+                    concentration = (actualCount * dilutionFactor) / volume;
+                } else if (cellType.startsWith('rbc')) {
+                    volume = 0.02;
+                    concentration = (actualCount * dilutionFactor) / volume;
+                    if (concentration >= 1000000) {
+                        concentration = concentration / 1000000;
+                        unit = 'million cells/μL';
+                    }
+                } else if (cellType.startsWith('plt')) {
+                    volume = 0.02;
+                    concentration = (actualCount * dilutionFactor) / volume;
+                    if (concentration >= 1000) {
+                        concentration = concentration / 1000;
+                        unit = 'thousand cells/μL';
+                    }
+                }
+
+                // Volume display omitted in new UI or updated elsewhere
+
+                let formattedConcentration;
+                if (unit === 'cells/μL') {
+                    formattedConcentration = Math.round(concentration).toLocaleString();
+                } else {
+                    formattedConcentration = concentration.toFixed(2);
+                }
+
+                concentrationEl.textContent = formattedConcentration;
+                const unitsEl = document.getElementById('units-display');
+                if (unitsEl) unitsEl.textContent = unit;
+
+                const normalRangeEl = document.getElementById('normal-range-text');
+                if (normalRangeEl) {
+                    let normalRangeText;
+                    let minRange, maxRange, currentPercentage;
+
+                    if (cellType.startsWith('wbc')) {
+                        minRange = 4500;
+                        maxRange = 11000;
+                        normalRangeText = 'Normal range: 4,500 - 11,000 cells/μL';
+                        currentPercentage = ((concentration - minRange) / (maxRange - minRange)) * 100;
+                    } else if (cellType.startsWith('rbc')) {
+                        if (gender === 'male') {
+                            minRange = 4.7;
+                            maxRange = 6.1;
+                            normalRangeText = 'Normal range (male): 4.7 - 6.1 million cells/μL';
+                        } else {
+                            minRange = 4.2;
+                            maxRange = 5.4;
+                            normalRangeText = 'Normal range (female): 4.2 - 5.4 million cells/μL';
+                        }
+                        currentPercentage = ((concentration - minRange) / (maxRange - minRange)) * 100;
+                    } else if (cellType.startsWith('plt')) {
+                        minRange = 150;
+                        maxRange = 450;
+                        normalRangeText = 'Normal range: 150 - 450 thousand cells/μL';
+                        currentPercentage = ((concentration - minRange) / (maxRange - minRange)) * 100;
+                    }
+
+                    normalRangeEl.textContent = normalRangeText.replace('Normal range: ', '').replace('Normal range (male): ', '').replace('Normal range (female): ', '');
+
+                    if (normalRangeProgressEl) {
+                        currentPercentage = Math.max(5, Math.min(95, currentPercentage)); // Keep visible
+                        normalRangeProgressEl.style.width = currentPercentage + '%';
+
+                        const interpretationPanel = document.getElementById('clinical-interpretation-panel');
+                        const insightText = document.getElementById('clinical-insight-text');
+
+                        if (interpretationPanel && insightText) {
+                            interpretationPanel.style.display = 'block';
+
+                            if (concentration < minRange) {
+                                normalRangeProgressEl.className = 'progress-bar bg-warning';
+                                insightText.textContent = cellType.startsWith('wbc') ? 'Leukopenia detected.' :
+                                    cellType.startsWith('rbc') ? 'Anemia / Polycythemia risk (Low).' :
+                                        'Thrombocytopenia detected.';
+                                insightText.className = 'small text-warning fw-bold';
+                            } else if (concentration > maxRange) {
+                                normalRangeProgressEl.className = 'progress-bar bg-danger';
+                                insightText.textContent = cellType.startsWith('wbc') ? 'Leukocytosis detected.' :
+                                    cellType.startsWith('rbc') ? 'Polycythemia detected.' :
+                                        'Thrombocytosis detected.';
+                                insightText.className = 'small text-danger fw-bold';
+                            } else {
+                                normalRangeProgressEl.className = 'progress-bar bg-success';
+                                insightText.textContent = 'Normal specimen ranges detected.';
+                                insightText.className = 'small text-success fw-bold';
+                            }
+                        }
+                    }
+                }
+            }
+
+            function getRBCFocusAreas(gridSize, canvasWidth, canvasHeight) {
+                const centerX = canvasWidth / 2;
+                const centerY = canvasHeight / 2;
+                const squareSize = gridSize / 3;
+
+                const centerGridX = centerX - (gridSize / 2) + squareSize;
+                const centerGridY = centerY - (gridSize / 2) + squareSize;
+
+                const centerSubSquareSize = squareSize / 5;
+
+                return {
+                    'center': {
+                        x: centerGridX - 4.5 * centerSubSquareSize,
+                        y: centerGridY - 4.5 * centerSubSquareSize,
+                        label: 'Center'
+                    },
+                    'top-left': {
+                        x: centerGridX - 6.5 * centerSubSquareSize,
+                        y: centerGridY - 6.5 * centerSubSquareSize,
+                        label: 'Top-Left'
+                    },
+                    'top-right': {
+                        x: centerGridX - 2.5 * centerSubSquareSize,
+                        y: centerGridY - 6.5 * centerSubSquareSize,
+                        label: 'Top-Right'
+                    },
+                    'bottom-left': {
+                        x: centerGridX - 6.5 * centerSubSquareSize,
+                        y: centerGridY - 2 * centerSubSquareSize,
+                        label: 'Bottom-Left'
+                    },
+                    'bottom-right': {
+                        x: centerGridX - 2 * centerSubSquareSize,
+                        y: centerGridY - 2 * centerSubSquareSize,
+                        label: 'Bottom-Right'
+                    }
+                };
+            }
+
+
+            function zoomToRBCArea(area) {
+                if (!countingCanvas) return;
+
+                const gridSize = Math.min(countingCanvas.width, countingCanvas.height) * 0.8;
+
+                const focusAreas = getRBCFocusAreas(gridSize, countingCanvas.width, countingCanvas.height);
+
+                if (!focusAreas[area]) {
+                    console.error(`Unknown focus area: ${area}`);
+                    return;
+                }
+
+                countingArea = 'center';
+                const countingAreaSelect = document.getElementById('counting-area-select');
+                if (countingAreaSelect) {
+                    countingAreaSelect.value = 'center';
+                }
+
+                const countingAreaText = document.getElementById('counting-area-text');
+                if (countingAreaText) {
+                    countingAreaText.textContent = 'Center square (5 specific squares)';
+                }
+
+                zoomLevel = 4;
+                const zoomRange = document.getElementById('counter-zoom-range');
+                if (zoomRange) {
+                    zoomRange.value = zoomLevel;
+                }
+
+                const zoomValueEl = document.getElementById('counter-zoom-value');
+                if (zoomValueEl) {
+                    zoomValueEl.textContent = zoomLevel.toFixed(1) + 'x';
+                }
+
+                zoomFocusArea = focusAreas[area];
+
+                drawCountingGrid();
+                updateCellCount();
+            }
+
+            function showCountingRuleExample() {
+                if (!countingCanvas) return;
+
+                // Ensure we are on the counter tab
+                const counterTabBtn = document.getElementById('counter-tab');
+                if (counterTabBtn) {
+                    new bootstrap.Tab(counterTabBtn).show();
+                }
+
+                countingArea = 'corner';
+                const countingAreaSelect = document.getElementById('counting-area-select');
+                if (countingAreaSelect) {
+                    countingAreaSelect.value = 'corner';
+                }
+
+                const countingAreaText = document.getElementById('counting-area-text');
+                if (countingAreaText) {
+                    countingAreaText.textContent = 'Corner squares';
+                }
+
+                zoomLevel = 2;
+                zoomFocusArea = null;
+
+                const zoomValueEl = document.getElementById('counter-zoom-value');
+                if (zoomValueEl) {
+                    zoomValueEl.textContent = zoomLevel.toFixed(1) + 'x';
+                }
+
+                const zoomSlider = document.getElementById('counter-zoom-range');
+                if (zoomSlider) {
+                    zoomSlider.value = zoomLevel;
+                }
+
+                const centerX = countingCanvas.width / 2;
+                const centerY = countingCanvas.height / 2;
+                const gridSize = Math.min(countingCanvas.width, countingCanvas.height) * 0.8;
+                const squareSize = gridSize / 3;
+                const offsetX = centerX - gridSize / 2;
+                const offsetY = centerY - gridSize / 2;
+
+                const demoSquare = {
+                    x: offsetX,
+                    y: offsetY,
+                    size: squareSize
+                };
+
+                const baseRadius = 2.5;
+                const borderOffset = baseRadius + 1;
+
+                cells = [];
+
+                cells = [
+                    // Inside cell
+                    {
+                        x: demoSquare.x + squareSize * 0.25,
+                        y: demoSquare.y + squareSize * 0.25,
+                        type: 'wbc-20x',
+                        counted: true,
+                        label: 'Inside: COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Left border cell
+                    {
+                        x: demoSquare.x + borderOffset,
+                        y: demoSquare.y + squareSize * 0.33,
+                        type: 'wbc-20x',
+                        counted: true,
+                        label: 'Left Border: COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Top border cell
+                    {
+                        x: demoSquare.x + squareSize * 0.66,
+                        y: demoSquare.y + borderOffset,
+                        type: 'wbc-20x',
+                        counted: true,
+                        label: 'Top Border: COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Right border cell
+                    {
+                        x: demoSquare.x + squareSize - borderOffset,
+                        y: demoSquare.y + squareSize * 0.33,
+                        type: 'wbc-20x',
+                        counted: false,
+                        label: 'Right Border: DON\'T COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Bottom border cell
+                    {
+                        x: demoSquare.x + squareSize * 0.33,
+                        y: demoSquare.y + squareSize - borderOffset,
+                        type: 'wbc-20x',
+                        counted: false,
+                        label: 'Bottom Border: DON\'T COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Top-left corner cell
+                    {
+                        x: demoSquare.x + borderOffset,
+                        y: demoSquare.y + borderOffset,
+                        type: 'wbc-20x',
+                        counted: true,
+                        label: 'Top-Left Corner: COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Top-right corner cell
+                    {
+                        x: demoSquare.x + squareSize - borderOffset,
+                        y: demoSquare.y + borderOffset,
+                        type: 'wbc-20x',
+                        counted: false,
+                        label: 'Top-Right Corner: DON\'T COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    },
+
+                    // Bottom-left corner cell
+                    {
+                        x: demoSquare.x + borderOffset,
+                        y: demoSquare.y + squareSize - borderOffset,
+                        type: 'wbc-20x',
+                        counted: false,
+                        label: 'Bottom-Left Corner: DON\'T COUNT',
+                        isExample: true,
+                        demoSquare: demoSquare
+                    }
+                ];
+
+                if (animateCells) {
+                    initializeCellMotion(cells);
+                }
+
+                drawCountingGrid();
+                updateCellCount();
+
+                const sidebar = document.querySelector('#counter .col-lg-4');
+
+                if (!document.getElementById('rule-example-explanation') && sidebar) {
+                    const explanationDiv = document.createElement('div');
+                    explanationDiv.className = 'glass-card p-3 mt-3 border-warning';
+                    explanationDiv.id = 'rule-example-explanation';
+                    explanationDiv.innerHTML = `
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h6 class="fw-bold m-0 text-warning"><i class="bi bi-info-circle me-2"></i> L-Rule Guide</h6>
+                    <button type="button" class="btn-close small" id="close-example-btn" style="font-size: 0.7rem;"></button>
+                </div>
+                <div class="small">
+                    <p class="mb-2">Follow the <strong>Top-Left</strong> convention:</p>
+                    <ul class="ps-3 mb-2">
+                        <li>Count cells inside or on <span class="text-primary fw-bold">Top/Left</span> borders.</li>
+                        <li>Ignore cells on <span class="text-danger">Bottom/Right</span> borders.</li>
+                    </ul>
+                    <p class="mb-0 text-muted italic">This prevents double counting.</p>
+                </div>
+            `;
+
+                    sidebar.appendChild(explanationDiv);
+
+                    const closeExampleBtn = document.getElementById('close-example-btn');
+                    if (closeExampleBtn) {
+                        closeExampleBtn.addEventListener('click', function () {
+                            const explanationDiv = document.getElementById('rule-example-explanation');
+                            if (explanationDiv) {
+                                explanationDiv.remove();
+                            }
+                        });
+                    }
+                }
+            }
+
+            function generateNormalCellCount() {
+                if (!countingCanvas) return;
+
+                const centerX = countingCanvas.width / 2;
+                const centerY = countingCanvas.height / 2;
+                const gridSize = Math.min(countingCanvas.width, countingCanvas.height) * 0.8;
+                const squareSize = gridSize / 3;
+                const offsetX = centerX - gridSize / 2;
+                const offsetY = centerY - gridSize / 2;
+
+                const cellTypeSelect = document.getElementById('cell-type');
+                if (!cellTypeSelect) return;
+
+                const cellType = cellTypeSelect.value;
+                cells = [];
+
+                let normalConcentration;
+
+                if (cellType.startsWith('wbc')) {
+                    normalConcentration = Math.floor(Math.random() * (11000 - 4500 + 1)) + 4500;
+                } else if (cellType.startsWith('rbc')) {
+                    if (gender === 'male') {
+                        normalConcentration = (Math.random() * (6.1 - 4.7) + 4.7) * 1000000;
+                    } else {
+                        normalConcentration = (Math.random() * (5.4 - 4.2) + 4.2) * 1000000;
+                    }
+                } else if (cellType.startsWith('plt')) {
+                    normalConcentration = Math.floor(Math.random() * (450000 - 150000 + 1)) + 150000;
+                }
+
+                if (countingArea === 'corner' && (cellType.startsWith('wbc') || cellType.startsWith('plt'))) {
+                    // For WBCs and platelets, count in corner squares
+                    const cornerSquares = [
+                        { x: offsetX, y: offsetY }, // Top-left
+                        { x: offsetX + gridSize - squareSize, y: offsetY }, // Top-right
+                        { x: offsetX, y: offsetY + gridSize - squareSize }, // Bottom-left
+                        { x: offsetX + gridSize - squareSize, y: offsetY + gridSize - squareSize } // Bottom-right
+                    ];
+
+                    let dilutionFactor;
+                    if (cellType === 'wbc-10x') dilutionFactor = 10;
+                    else if (cellType === 'wbc-20x') dilutionFactor = 20;
+                    else if (cellType === 'plt-100x') dilutionFactor = 100;
+
+                    const totalCellsExpected = Math.round(normalConcentration * 0.4 / dilutionFactor);
+                    const maxVisibleCells = Math.min(totalCellsExpected, 500);
+                    const cellsPerCorner = Math.ceil(maxVisibleCells / 4);
+
+                    const baseRadius = cellType.startsWith('wbc') ? 3.5 : 1.5;
+
+                    cornerSquares.forEach((corner, index) => {
+                        const cellsToAdd = Math.min(cellsPerCorner, Math.ceil(maxVisibleCells / 4));
+
+                        let cellsAdded = 0;
+                        let attempts = 0;
+                        const maxAttempts = cellsToAdd * 5;
+
+                        while (cellsAdded < cellsToAdd && attempts < maxAttempts) {
+                            attempts++;
+
+                            const paddingFromEdge = baseRadius * 2;
+                            const x = corner.x + paddingFromEdge + Math.random() * (squareSize - paddingFromEdge * 2);
+                            const y = corner.y + paddingFromEdge + Math.random() * (squareSize - paddingFromEdge * 2);
+
+                            let tooClose = false;
+                            for (const existing of cells) {
+                                const dx = x - existing.x;
+                                const dy = y - existing.y;
+                                const distance = Math.sqrt(dx * dx + dy * dy);
+                                if (distance < baseRadius * 2.5) {
+                                    tooClose = true;
+                                    break;
+                                }
+                            }
+
+                            if (!tooClose) {
+                                const shouldCount = shouldCountCell(x, y, corner.x, corner.y, squareSize, baseRadius);
+
+                                cells.push({
+                                    x,
+                                    y,
+                                    type: cellType,
+                                    counted: shouldCount,
+                                    cornerIndex: index
+                                });
+
+                                if (shouldCount) {
+                                    cellsAdded++;
+                                }
+                            }
+                        }
+                    });
+
+                } else if (countingArea === 'center' && (cellType.startsWith('rbc') || cellType.startsWith('plt'))) {
+                    // For RBCs and platelets, count in center squares
+                    const centerStartX = offsetX + squareSize;
+                    const centerStartY = offsetY + squareSize;
+                    const centerSubSquareSize = squareSize / 5;
+
+                    const countingSquares = [
+                        { x: centerStartX + 2 * centerSubSquareSize, y: centerStartY + 2 * centerSubSquareSize, label: 'Center' }, // Center
+                        { x: centerStartX, y: centerStartY, label: 'Top-Left' }, // Top-left
+                        { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY, label: 'Top-Right' }, // Top-right
+                        { x: centerStartX, y: centerStartY + 4 * centerSubSquareSize, label: 'Bottom-Left' }, // Bottom-left
+                        { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY + 4 * centerSubSquareSize, label: 'Bottom-Right' } // Bottom-right
+                    ];
+
+                    let dilutionFactor;
+                    if (cellType === 'rbc-100x') dilutionFactor = 100;
+                    else if (cellType === 'rbc-200x') dilutionFactor = 200;
+                    else if (cellType === 'plt-100x') dilutionFactor = 100;
+
+                    const totalCellsExpected = Math.round(normalConcentration * 0.02 / dilutionFactor);
+                    const maxVisibleCells = Math.min(500, totalCellsExpected);
+                    const cellsPerSquare = Math.ceil(maxVisibleCells / 5);
+
+                    const baseRadius = cellType.startsWith('rbc') ? 2.5 : 1.5;
+
+                    countingSquares.forEach((square, index) => {
+                        const cellsToAdd = Math.min(cellsPerSquare, Math.ceil(maxVisibleCells / 5));
+
+                        let cellsAdded = 0;
+                        let attempts = 0;
+                        const maxAttempts = cellsToAdd * 5;
+
+                        while (cellsAdded < cellsToAdd && attempts < maxAttempts) {
+                            attempts++;
+
+                            const paddingFromEdge = baseRadius * 2;
+                            const x = square.x + paddingFromEdge + Math.random() * (centerSubSquareSize - paddingFromEdge * 2);
+                            const y = square.y + paddingFromEdge + Math.random() * (centerSubSquareSize - paddingFromEdge * 2);
+
+                            let tooClose = false;
+                            for (const existing of cells) {
+                                const dx = x - existing.x;
+                                const dy = y - existing.y;
+                                const distance = Math.sqrt(dx * dx + dy * dy);
+                                if (distance < baseRadius * 2) {
+                                    tooClose = true;
+                                    break;
+                                }
+                            }
+
+                            if (!tooClose) {
+                                const shouldCount = shouldCountCell(x, y, square.x, square.y, centerSubSquareSize, baseRadius);
+
+                                cells.push({
+                                    x,
+                                    y,
+                                    type: cellType,
+                                    counted: shouldCount,
+                                    squareIndex: index,
+                                    squareLabel: square.label
+                                });
+
+                                if (shouldCount) {
+                                    cellsAdded++;
+                                }
+                            }
+                        }
+                    });
+                }
+
+                if (animateCells) {
+                    initializeCellMotion(cells);
+                }
+
+                drawCountingGrid();
+                updateCellCount();
+
+                // Show toast notification
+                showToast(`Generated ${cells.filter(cell => cell.counted).length} ${cellType.split('-')[0].toUpperCase()} cells`, 'success');
+            }
+
+            function showToast(message, type = 'info') {
+                let toastContainer = document.querySelector('.toast-container');
+                if (!toastContainer) {
+                    toastContainer = document.createElement('div');
+                    toastContainer.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+                    document.body.appendChild(toastContainer);
+                }
+
+                const toastId = 'toast-' + Date.now();
+
+                const toastEl = document.createElement('div');
+                toastEl.className = `toast align-items-center text-white bg-${type} border-0`;
+                toastEl.id = toastId;
+                toastEl.setAttribute('role', 'alert');
+                toastEl.setAttribute('aria-live', 'assertive');
+                toastEl.setAttribute('aria-atomic', 'true');
+
+                toastEl.innerHTML = `
+            <div class="d-flex">
+                <div class="toast-body">
+                    ${message}
+                </div>
+                <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+        `;
+
+                toastContainer.appendChild(toastEl);
+
+                try {
+                    const toast = new bootstrap.Toast(toastEl, { autohide: true, delay: 3000 });
+                    toast.show();
+
+                    toastEl.addEventListener('hidden.bs.toast', function () {
+                        toastEl.remove();
+                    });
+                } catch (e) {
+                    console.error("Toast initialization error:", e);
+                    // Fallback if Bootstrap Toast fails
+                    setTimeout(() => {
+                        if (toastEl.parentNode) {
+                            toastEl.parentNode.removeChild(toastEl);
+                        }
+                    }, 3000);
+                }
+            }
+
+            // ===== EVENT HANDLING =====
+
+            function setupKeyboardNavigation() {
+                window.addEventListener('keydown', function (e) {
+                    const activeCanvas = document.querySelector('.tab-pane.active canvas');
+                    if (!activeCanvas) return;
+
+                    const isCountingCanvas = activeCanvas.id === 'counting-canvas';
+
+                    switch (e.key) {
+                        case 'g':
+                        case 'G':
+                            if (!isCountingCanvas) {
+                                showGrid = !showGrid;
+                                drawHemocytometer();
+                            }
+                            break;
+                        case 'c':
+                        case 'C':
+                            if (!isCountingCanvas) {
+                                showColorExamples = !showColorExamples;
+                                drawHemocytometer();
+                            }
+                            break;
+                        case 'l':
+                        case 'L':
+                            if (!isCountingCanvas) {
+                                showLabels = !showLabels;
+                                drawHemocytometer();
+                            }
+                            break;
+                        case 'r':
+                        case 'R':
+                            if (!isCountingCanvas) {
+                                zoomLevel = 1;
+                                showGrid = true;
+                                showColorExamples = false;
+                                showLabels = false;
+                                drawHemocytometer();
+                            } else {
+                                cells = [];
+                                zoomLevel = 1;
+                                zoomFocusArea = null;
+                                drawCountingGrid();
+                                updateCellCount();
+                            }
+                            break;
+                        case '+':
+                        case '=':
+                            zoomLevel = Math.min(zoomLevel + 0.5, 5);
+                            if (!isCountingCanvas) {
+                                drawHemocytometer();
+                            } else {
+                                drawCountingGrid();
+                            }
+                            break;
+                        case '-':
+                        case '_':
+                            zoomLevel = Math.max(zoomLevel - 0.5, 1);
+                            if (zoomLevel === 1) {
+                                zoomFocusArea = null;
+                            }
+                            if (!isCountingCanvas) {
+                                drawHemocytometer();
+                            } else {
+                                drawCountingGrid();
+                            }
+                            break;
+                        case 'ArrowUp':
+                        case 'ArrowDown':
+                        case 'ArrowLeft':
+                        case 'ArrowRight':
+                            if (zoomLevel <= 1) return;
+
+                            const moveAmount = 30 / zoomLevel;
+                            const centerX = activeCanvas.width / 2;
+                            const centerY = activeCanvas.height / 2;
+
+                            if (!zoomFocusArea) {
+                                zoomFocusArea = {
+                                    x: centerX / zoomLevel,
+                                    y: centerY / zoomLevel
+                                };
+                            }
+
+                            if (e.key === 'ArrowUp') zoomFocusArea.y -= moveAmount;
+                            else if (e.key === 'ArrowDown') zoomFocusArea.y += moveAmount;
+                            else if (e.key === 'ArrowLeft') zoomFocusArea.x -= moveAmount;
+                            else if (e.key === 'ArrowRight') zoomFocusArea.x += moveAmount;
+
+                            if (!isCountingCanvas) {
+                                drawHemocytometer();
+                            } else {
+                                drawCountingGrid();
+                            }
+                            e.preventDefault();
+                            break;
+                    }
+                });
+            }
+
+            function handleNavigationClick(e, canvas, drawFunction) {
+                if (!canvas || zoomLevel <= 1) return;
+
+                const rect = canvas.getBoundingClientRect();
+                const scaleX = canvas.width / rect.width;
+                const scaleY = canvas.height / rect.height;
+                const clickX = (e.clientX - rect.left) * scaleX;
+                const clickY = (e.clientY - rect.top) * scaleY;
+
+                const canvasWidth = canvas.width;
+                const canvasHeight = canvas.height;
+                const moveAmount = 30 / zoomLevel;
+
+                // Check for zoom out button
+                if (clickX >= canvasWidth - 40 && clickX <= canvasWidth - 10 &&
+                    clickY >= 10 && clickY <= 40) {
+                    zoomLevel = 1;
+                    zoomFocusArea = null;
+
+                    const zoomRange = document.querySelector('.tab-pane.active #zoom-range') ||
+                        document.querySelector('.tab-pane.active #counter-zoom-range');
+                    if (zoomRange) {
+                        zoomRange.value = zoomLevel;
+                    }
+
+                    const zoomValueEl = document.querySelector('.tab-pane.active #zoom-value') ||
+                        document.querySelector('.tab-pane.active #counter-zoom-value');
+                    if (zoomValueEl) {
+                        zoomValueEl.textContent = zoomLevel.toFixed(1) + 'x';
+                    }
+
+                    drawFunction();
+                    return;
+                }
+
+                // Check for navigation panel clicks
+                if (clickX < canvasWidth - 110 || clickX > canvasWidth - 10 ||
+                    clickY < canvasHeight - 110 || clickY > canvasHeight - 10) {
+                    return;
+                }
+
+                if (!zoomFocusArea) {
+                    const centerX = canvasWidth / 2;
+                    const centerY = canvasHeight / 2;
+                    zoomFocusArea = {
+                        x: centerX / zoomLevel,
+                        y: centerY / zoomLevel
+                    };
+                }
+
+                const centerX = canvasWidth - 60;
+                const centerY = canvasHeight - 60;
+                const btnSpacing = 35;
+
+                // Check which navigation button was clicked
+                if (Math.abs(clickX - centerX) < 10 && clickY < centerY - btnSpacing / 2) {
+                    // Up button
+                    zoomFocusArea.y -= moveAmount;
+                }
+                else if (Math.abs(clickX - centerX) < 10 && clickY > centerY + btnSpacing / 2) {
+                    // Down button
+                    zoomFocusArea.y += moveAmount;
+                }
+                else if (Math.abs(clickY - centerY) < 10 && clickX < centerX - btnSpacing / 2) {
+                    // Left button
+                    zoomFocusArea.x -= moveAmount;
+                }
+                else if (Math.abs(clickY - centerY) < 10 && clickX > centerX + btnSpacing / 2) {
+                    // Right button
+                    zoomFocusArea.x += moveAmount;
+                }
+
+                drawFunction();
+            }
+
+            function handleMouseDown(e) {
+                if (zoomLevel <= 1) return;
+                isDragging = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragMoved = false;
+            }
+
+            function handleMouseMove(e, canvas, drawFunction) {
+                if (!isDragging || zoomLevel <= 1) return;
+
+                const dx = (e.clientX - dragStartX) / zoomLevel;
+                const dy = (e.clientY - dragStartY) / zoomLevel;
+
+                if (Math.abs(dx) > 2 || Math.abs(dy) > 2) {
+                    dragMoved = true;
+                }
+
+                if (dragMoved) {
+                    if (!zoomFocusArea) {
+                        zoomFocusArea = { x: canvas.width / 2, y: canvas.height / 2 };
+                    }
+                    zoomFocusArea.x -= dx;
+                    zoomFocusArea.y -= dy;
+                    dragStartX = e.clientX;
+                    dragStartY = e.clientY;
+                    drawFunction();
+                }
+            }
+
+            function handleMouseUp(e, canvas, drawFunction, isChamber = false) {
+                if (!isDragging) return;
+                isDragging = false;
+
+                // If it was just a click (not a drag), re-center on the click point
+                if (!dragMoved && zoomLevel > 1) {
+                    const coords = getGridCoordinates(canvas, e.clientX, e.clientY);
+
+                    // On chamber tab, clicking anywhere centers the view
+                    // On counter tab, we only center if it wasn't a valid counting square (handled in its own listener)
+                    if (isChamber) {
+                        zoomFocusArea = { x: coords.gridX, y: coords.gridY };
+                        drawFunction();
+                    }
+                }
+            }
+
+            function setupCanvasClickHandling() {
+                // Main grid (Chamber) navigation
+                if (hemocytometerCanvas) {
+                    hemocytometerCanvas.addEventListener('mousedown', handleMouseDown);
+                    window.addEventListener('mousemove', (e) => {
+                        const activePane = document.querySelector('.tab-pane.active');
+                        if (activePane && activePane.id === 'chamber') {
+                            handleMouseMove(e, hemocytometerCanvas, drawHemocytometer);
+                        }
+                    });
+                    window.addEventListener('mouseup', (e) => {
+                        handleMouseUp(e, hemocytometerCanvas, drawHemocytometer, true);
+                    });
+
+                    hemocytometerCanvas.addEventListener('click', function (e) {
+                        if (zoomLevel > 1) {
+                            handleNavigationClick(e, hemocytometerCanvas, drawHemocytometer);
+                        }
+                    });
+                }
+
+                if (countingCanvas) {
+                    countingCanvas.addEventListener('mousedown', handleMouseDown);
+                    window.addEventListener('mousemove', (e) => {
+                        const activePane = document.querySelector('.tab-pane.active');
+                        if (activePane && activePane.id === 'counter') {
+                            handleMouseMove(e, countingCanvas, drawCountingGrid);
+                        }
+                    });
+                    window.addEventListener('mouseup', (e) => {
+                        handleMouseUp(e, countingCanvas, drawCountingGrid, false);
+                    });
+
+                    countingCanvas.addEventListener('click', function (e) {
+                        // Prevent counting if we were just dragging to move
+                        if (dragMoved) return;
+
+                        // Check for navigation overlays (arrows/reset)
+                        if (zoomLevel > 1) {
+                            const rect = countingCanvas.getBoundingClientRect();
+                            const scaleX = countingCanvas.width / rect.width;
+                            const scaleY = countingCanvas.height / rect.height;
+                            const canvasX = (e.clientX - rect.left) * scaleX;
+                            const canvasY = (e.clientY - rect.top) * scaleY;
+
+                            // If click is in the navigation panel area, let handleNavigationClick handle it
+                            if (canvasX > countingCanvas.width - 120 && canvasY > countingCanvas.height - 120) {
+                                handleNavigationClick(e, countingCanvas, drawCountingGrid);
+                                return;
+                            }
+                        }
+
+                        const coords = getGridCoordinates(countingCanvas, e.clientX, e.clientY);
+                        const gridX = coords.gridX;
+                        const gridY = coords.gridY;
+
+                        const gridSize = Math.min(countingCanvas.width, countingCanvas.height) * 0.8;
+                        const squareSize = gridSize / 3;
+                        const offsetX = centerX - gridSize / 2;
+                        const offsetY = centerY - gridSize / 2;
+
+                        // Skip UI overlay clicks
+                        if (gridY < 50 && (gridX < 120 || gridX > countingCanvas.width - 150)) {
+                            return;
+                        }
+
+                        let validClick = false;
+                        let currentSquare = null;
+
+                        if (countingArea === 'corner') {
+                            const cornerSquares = [
+                                { x: offsetX, y: offsetY }, // Top-left
+                                { x: offsetX + gridSize - squareSize, y: offsetY }, // Top-right
+                                { x: offsetX, y: offsetY + gridSize - squareSize }, // Bottom-left
+                                { x: offsetX + gridSize - squareSize, y: offsetY + gridSize - squareSize } // Bottom-right
+                            ];
+
+                            for (const corner of cornerSquares) {
+                                if (gridX >= corner.x && gridX <= corner.x + squareSize &&
+                                    gridY >= corner.y && gridY <= corner.y + squareSize) {
+                                    validClick = true;
+                                    currentSquare = corner;
+                                    break;
+                                }
+                            }
+                        } else if (countingArea === 'center') {
+                            const centerStartX = offsetX + squareSize;
+                            const centerStartY = offsetY + squareSize;
+                            const centerSubSquareSize = squareSize / 5;
+
+                            const rbcCountingSquares = [
+                                { x: centerStartX + 2 * centerSubSquareSize, y: centerStartY + 2 * centerSubSquareSize }, // Center
+                                { x: centerStartX, y: centerStartY }, // Top-left
+                                { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY }, // Top-right
+                                { x: centerStartX, y: centerStartY + 4 * centerSubSquareSize }, // Bottom-left
+                                { x: centerStartX + 4 * centerSubSquareSize, y: centerStartY + 4 * centerSubSquareSize } // Bottom-right
+                            ];
+
+                            for (const square of rbcCountingSquares) {
+                                if (gridX >= square.x && gridX <= square.x + centerSubSquareSize &&
+                                    gridY >= square.y && gridY <= square.y + centerSubSquareSize) {
+                                    validClick = true;
+                                    currentSquare = {
+                                        x: square.x,
+                                        y: square.y,
+                                        size: centerSubSquareSize
+                                    };
+                                    break;
+                                }
+                            }
+                        }
+
+                        if (validClick) {
+                            const cellType = document.getElementById('cell-type').value;
+
+                            let baseRadius;
+                            if (cellType.startsWith('wbc')) {
+                                baseRadius = 3.5;
+                            } else if (cellType.startsWith('rbc')) {
+                                baseRadius = 2.5;
+                            } else if (cellType.startsWith('plt')) {
+                                baseRadius = 1.5;
+                            } else {
+                                baseRadius = 2.5;
+                            }
+
+                            const shouldCount = shouldCountCell(
+                                gridX,
+                                gridY,
+                                currentSquare.x,
+                                currentSquare.y,
+                                currentSquare.size || squareSize,
+                                baseRadius
+                            );
+
+                            const newCell = {
+                                x: gridX,
+                                y: gridY,
+                                type: cellType,
+                                counted: shouldCount
+                            };
+
+                            if (animateCells) {
+                                newCell.motion = {
+                                    dx: 0,
+                                    dy: 0,
+                                    speed: Math.random() * 0.2 + 0.05,
+                                    angle: Math.random() * Math.PI * 2,
+                                    lastUpdate: Date.now()
+                                };
+                            }
+
+                            cells.push(newCell);
+
+                            // Trigger Floating Score feedback
+                            triggerFloatingScore(
+                                e.clientX - rect.left,
+                                e.clientY - rect.top,
+                                shouldCount ? '+1' : 'MISSED',
+                                shouldCount ? null : '#dc3545'
+                            );
+
+                            drawCountingGrid();
+                            updateCellCount();
+                        }
+                    });
+                }
+
+                if (hemocytometerCanvas) {
+                    hemocytometerCanvas.addEventListener('click', function (e) {
+                        if (zoomLevel > 1) {
+                            handleNavigationClick(e, hemocytometerCanvas, drawHemocytometer);
+                        }
+                    });
+                }
+            }
+
+            // ===== SETUP & INITIALIZATION =====
+
+            function setupAllEventListeners() {
+                // Set up main UI controls
+
+                // New Switches for e-learning orientation
+                const showGridSwitch = document.getElementById('show-grid');
+                if (showGridSwitch) {
+                    showGridSwitch.addEventListener('change', function (e) {
+                        showGrid = e.target.checked;
+                        drawHemocytometer();
+                    });
+                }
+
+                const showColorsSwitch = document.getElementById('show-colors');
+                if (showColorsSwitch) {
+                    showColorsSwitch.addEventListener('change', function (e) {
+                        showColorExamples = e.target.checked;
+                        drawHemocytometer();
+                    });
+                }
+
+                const showLabelsSwitch = document.getElementById('show-labels');
+                if (showLabelsSwitch) {
+                    showLabelsSwitch.addEventListener('change', function (e) {
+                        showLabels = e.target.checked;
+                        drawHemocytometer();
+                    });
+                }
+
+                const toggleCellAnimationBtn = document.getElementById('toggle-cell-animation-btn');
+                if (toggleCellAnimationBtn) {
+                    toggleCellAnimationBtn.addEventListener('click', function () {
+                        toggleCellAnimation();
+                        toggleCellAnimationBtn.innerHTML = animateCells ?
+                            '<i class="bi bi-pause-circle"></i>' :
+                            '<i class="bi bi-wind"></i>';
+                        showToast(`Cell motion ${animateCells ? 'active' : 'paused'}`, 'info');
+                    });
+                }
+
+                const toggleMicroscopeBtn = document.getElementById('toggle-microscope-btn');
+                if (toggleMicroscopeBtn) {
+                    toggleMicroscopeBtn.addEventListener('click', function () {
+                        // This feature is being updated to remove circular viewport
+                        showToast('Microscope Viewport removed for maximum clarity.', 'info');
+                    });
+                }
+
+                // Sync Counter switches with Chamber switches
+                const counterGridSwitch = document.getElementById('show-grid-counter');
+                if (counterGridSwitch) {
+                    counterGridSwitch.addEventListener('change', function (e) {
+                        showGrid = e.target.checked;
+                        const mainSwitch = document.getElementById('show-grid');
+                        if (mainSwitch) mainSwitch.checked = showGrid;
+                        drawCountingGrid();
+                        drawHemocytometer();
+                    });
+                }
+
+                const counterColorsSwitch = document.getElementById('show-colors-counter');
+                if (counterColorsSwitch) {
+                    counterColorsSwitch.addEventListener('change', function (e) {
+                        showColorExamples = e.target.checked;
+                        const mainSwitch = document.getElementById('show-colors');
+                        if (mainSwitch) mainSwitch.checked = showColorExamples;
+                        drawCountingGrid();
+                        drawHemocytometer();
+                    });
+                }
+
+                const counterLabelsSwitch = document.getElementById('show-labels-counter');
+                if (counterLabelsSwitch) {
+                    counterLabelsSwitch.addEventListener('change', function (e) {
+                        showLabels = e.target.checked;
+                        const mainSwitch = document.getElementById('show-labels');
+                        if (mainSwitch) mainSwitch.checked = showLabels;
+                        drawCountingGrid();
+                        drawHemocytometer();
+                    });
+                }
+
+                const chamberZoomBtn = document.getElementById('zoom-in-btn');
+                if (chamberZoomBtn) {
+                    chamberZoomBtn.addEventListener('click', function () {
+                        if (zoomLevel >= 4) {
+                            zoomLevel = 1;
+                            zoomFocusArea = null;
+                        } else {
+                            zoomLevel += 1;
+                        }
+                        drawHemocytometer();
+                    });
+                }
+
+                const chamberZoomResetBtn = document.getElementById('zoom-reset-btn');
+                if (chamberZoomResetBtn) {
+                    chamberZoomResetBtn.addEventListener('click', function () {
+                        zoomLevel = 1;
+                        zoomFocusArea = null;
+                        drawHemocytometer();
+                    });
+                }
+
+                // Movement button listeners
+                const moveButtons = [
+                    { id: 'move-left', dx: -30, dy: 0 },
+                    { id: 'move-right', dx: 30, dy: 0 },
+                    { id: 'move-up', dx: 0, dy: -30 },
+                    { id: 'move-down', dx: 0, dy: 30 }
+                ];
+
+                moveButtons.forEach(btn => {
+                    const el = document.getElementById(btn.id);
+                    if (el) {
+                        el.addEventListener('click', function () {
+                            if (zoomLevel <= 1) return;
+
+                            if (!zoomFocusArea) {
+                                const activeCanvas = document.querySelector('.tab-pane.active canvas');
+                                if (activeCanvas) {
+                                    zoomFocusArea = {
+                                        x: activeCanvas.width / 2 / zoomLevel,
+                                        y: activeCanvas.height / 2 / zoomLevel
+                                    };
+                                }
+                            }
+
+                            if (zoomFocusArea) {
+                                zoomFocusArea.x += btn.dx / zoomLevel;
+                                zoomFocusArea.y += btn.dy / zoomLevel;
+
+                                const activePane = document.querySelector('.tab-pane.active');
+                                if (activePane.id === 'chamber') drawHemocytometer();
+                                else drawCountingGrid();
+                            }
+                        });
+                    }
+                });
+
+                // Zoom control for chamber omitted or handled by button above
+
+                const counterZoomRange = document.getElementById('counter-zoom-range');
+                if (counterZoomRange) {
+                    counterZoomRange.addEventListener('input', function (e) {
+                        zoomLevel = parseFloat(e.target.value);
+                        if (zoomLevel <= 1) {
+                            zoomFocusArea = null;
+                        }
+                        drawCountingGrid();
+                    });
+                }
+
+                // Counter controls
+                const countingAreaSelect = document.getElementById('counting-area-select');
+                if (countingAreaSelect) {
+                    countingAreaSelect.addEventListener('change', function (e) {
+                        countingArea = e.target.value;
+
+                        const countingAreaText = document.getElementById('counting-area-text');
+                        if (countingAreaText) {
+                            countingAreaText.textContent = countingArea === 'corner' ? 'Corner squares' : 'Center square (5 specific squares)';
+                        }
+
+                        const countingVolumeEl = document.getElementById('counting-volume');
+                        if (countingVolumeEl) {
+                            countingVolumeEl.textContent = countingArea === 'corner' ? '0.4 mm³' : '0.02 mm³';
+                        }
+
+                        const cellTypeSelect = document.getElementById('cell-type');
+                        if (cellTypeSelect) {
+                            if (countingArea === 'corner' && !cellTypeSelect.value.startsWith('wbc')) {
+                                cellTypeSelect.value = 'wbc-20x';
+                            } else if (countingArea === 'center' && !cellTypeSelect.value.startsWith('rbc')) {
+                                cellTypeSelect.value = 'rbc-200x';
+                            }
+                        }
+
+                        zoomLevel = 1;
+                        zoomFocusArea = null;
+
+                        const zoomRange = document.getElementById('counter-zoom-range');
+                        if (zoomRange) {
+                            zoomRange.value = zoomLevel;
+                        }
+
+                        const zoomValueEl = document.getElementById('counter-zoom-value');
+                        if (zoomValueEl) {
+                            zoomValueEl.textContent = zoomLevel.toFixed(1) + 'x';
+                        }
+
+                        cells = [];
+                        drawCountingGrid();
+                        updateCellCount();
+
+                        showToast(`Switched to ${countingArea === 'corner' ? 'corner' : 'center'} counting area`, 'info');
+                    });
+                }
+
+                const cellTypeSelect = document.getElementById('cell-type');
+                if (cellTypeSelect) {
+                    cellTypeSelect.addEventListener('change', function (e) {
+                        const cellType = e.target.value;
+
+                        if (cellType.startsWith('wbc') && countingArea !== 'corner') {
+                            countingArea = 'corner';
+
+                            if (countingAreaSelect) {
+                                countingAreaSelect.value = 'corner';
+                            }
+
+                            const countingAreaText = document.getElementById('counting-area-text');
+                            if (countingAreaText) {
+                                countingAreaText.textContent = 'Corner squares';
+                            }
+
+                            const countingVolumeEl = document.getElementById('counting-volume');
+                            if (countingVolumeEl) {
+                                countingVolumeEl.textContent = '0.4 mm³';
+                            }
+                        } else if ((cellType.startsWith('rbc') || cellType.startsWith('plt')) && countingArea !== 'center') {
+                            countingArea = 'center';
+
+                            if (countingAreaSelect) {
+                                countingAreaSelect.value = 'center';
+                            }
+
+                            const countingAreaText = document.getElementById('counting-area-text');
+                            if (countingAreaText) {
+                                countingAreaText.textContent = 'Center square (5 specific squares)';
+                            }
+
+                            const countingVolumeEl = document.getElementById('counting-volume');
+                            if (countingVolumeEl) {
+                                countingVolumeEl.textContent = '0.02 mm³';
+                            }
+                        }
+
+                        zoomLevel = 1;
+                        zoomFocusArea = null;
+
+                        const zoomRange = document.getElementById('counter-zoom-range');
+                        if (zoomRange) {
+                            zoomRange.value = zoomLevel;
+                        }
+
+                        const zoomValueEl = document.getElementById('counter-zoom-value');
+                        if (zoomValueEl) {
+                            zoomValueEl.textContent = zoomLevel.toFixed(1) + 'x';
+                        }
+
+                        cells = [];
+                        drawCountingGrid();
+                        updateCellCount();
+
+                        const cellTypeName = cellType.split('-')[0].toUpperCase();
+                        const dilution = cellType.split('-')[1];
+
+                        // Toggle RBC Navigation Hub
+                        const rbcNavHub = document.getElementById('rbc-nav-hub');
+                        if (rbcNavHub) {
+                            rbcNavHub.style.display = (cellType.startsWith('rbc') || cellType.startsWith('plt')) ? 'block' : 'none';
+                        }
+
+                        showToast(`Switched to ${cellTypeName} with ${dilution} dilution`, 'info');
+                    });
+                }
+
+                const genderSelect = document.getElementById('gender-select');
+                if (genderSelect) {
+                    genderSelect.addEventListener('change', function (e) {
+                        gender = e.target.value;
+                        updateCellCount();
+                        showToast(`Changed reference ranges to ${gender} values`, 'info');
+                    });
+                }
+
+                // Action buttons
+                const addRuleExampleBtn = document.getElementById('add-rule-example-btn');
+                if (addRuleExampleBtn) {
+                    addRuleExampleBtn.addEventListener('click', showCountingRuleExample);
+                }
+
+
+                const resetCountBtn = document.getElementById('reset-counter-btn');
+                if (resetCountBtn) {
+                    resetCountBtn.addEventListener('click', function () {
+                        cells = [];
+                        zoomLevel = 1;
+                        zoomFocusArea = null;
+                        drawCountingGrid();
+                        updateCellCount();
+                        showToast('Count reset', 'warning');
+                    });
+                }
+
+                const addRandomCellsBtn = document.getElementById('generate-cells-btn');
+                if (addRandomCellsBtn) {
+                    addRandomCellsBtn.addEventListener('click', generateNormalCellCount);
+                }
+
+                const saveCountBtn = document.getElementById('export-results-btn');
+                if (saveCountBtn) {
+                    saveCountBtn.addEventListener('click', saveResults);
+                }
+
+                // RBC zoom presets
+                const zoomPresetButtons = [
+                    { id: 'zoom-center', area: 'center' },
+                    { id: 'zoom-top-left', area: 'top-left' },
+                    { id: 'zoom-top-right', area: 'top-right' },
+                    { id: 'zoom-bottom-left', area: 'bottom-left' },
+                    { id: 'zoom-bottom-right', area: 'bottom-right' }
+                ];
+
+                zoomPresetButtons.forEach(button => {
+                    const buttonEl = document.getElementById(button.id);
+                    if (buttonEl) {
+                        buttonEl.addEventListener('click', function () {
+                            zoomToRBCArea(button.area);
+                            showToast(`Zoomed to ${button.area} RBC counting area`, 'info');
+                        });
+                    }
+                });
+
+                // Screenshot and fullscreen buttons
+                const hemocytometerScreenshotBtn = document.getElementById('screenshot-btn');
+                if (hemocytometerScreenshotBtn) {
+                    hemocytometerScreenshotBtn.addEventListener('click', function () {
+                        if (hemocytometerCanvas) {
+                            takeScreenshot(hemocytometerCanvas, 'hemocytometer.png');
+                            showToast('Screenshot saved', 'success');
+                        }
+                    });
+                }
+
+                const countingScreenshotBtn = document.getElementById('counter-screenshot-btn');
+                if (countingScreenshotBtn) {
+                    countingScreenshotBtn.addEventListener('click', function () {
+                        if (countingCanvas) {
+                            takeScreenshot(countingCanvas, 'cell_counting.png');
+                            showToast('Screenshot saved', 'success');
+                        }
+                    });
+                }
+
+                const hemocytometerFullscreenBtn = document.getElementById('fullscreen-btn');
+                if (hemocytometerFullscreenBtn) {
+                    hemocytometerFullscreenBtn.addEventListener('click', function () {
+                        if (hemocytometerCanvas) {
+                            toggleCanvasFullscreen(hemocytometerCanvas);
+                        }
+                    });
+                }
+
+                const countingFullscreenBtn = document.getElementById('counter-fullscreen-btn');
+                if (countingFullscreenBtn) {
+                    countingFullscreenBtn.addEventListener('click', function () {
+                        if (countingCanvas) {
+                            toggleCanvasFullscreen(countingCanvas);
+                        }
+                    });
+                }
+
+                // Tutorial controls
+                const tutorialBtn = document.getElementById('tutorial-btn');
+                if (tutorialBtn) {
+                    tutorialBtn.addEventListener('click', startTutorial);
+                }
+
+                const tutorialNextBtn = document.getElementById('tutorial-next-btn');
+                if (tutorialNextBtn) {
+                    tutorialNextBtn.addEventListener('click', function () {
+                        showTutorialStep(tutorialStep + 1);
+                    });
+                }
+
+                const tutorialPrevBtn = document.getElementById('tutorial-prev-btn');
+                if (tutorialPrevBtn) {
+                    tutorialPrevBtn.addEventListener('click', function () {
+                        showTutorialStep(tutorialStep - 1);
+                    });
+                }
+
+                const tutorialCloseBtn = document.getElementById('tutorial-close-btn');
+                if (tutorialCloseBtn) {
+                    tutorialCloseBtn.addEventListener('click', endTutorial);
+                }
+
+                // Mobile navigation
+                const mobileChamberBtn = document.getElementById('mobile-chamber-btn');
+                const mobileCounterBtn = document.getElementById('mobile-counter-btn');
+                const mobileHelpBtn = document.getElementById('mobile-help-btn');
+
+                function updateMobileNavActive(activeId) {
+                    [mobileChamberBtn, mobileCounterBtn, mobileHelpBtn].forEach(btn => {
+                        if (btn) btn.classList.remove('active');
+                    });
+                    const activeBtn = document.getElementById(`mobile-${activeId}-btn`);
+                    if (activeBtn) activeBtn.classList.add('active');
+                }
+
+                if (mobileChamberBtn) {
+                    mobileChamberBtn.addEventListener('click', function () {
+                        const chamberTab = document.getElementById('chamber-tab');
+                        if (chamberTab) {
+                            new bootstrap.Tab(chamberTab).show();
+                            updateMobileNavActive('chamber');
+                        }
+                    });
+                }
+
+                if (mobileCounterBtn) {
+                    mobileCounterBtn.addEventListener('click', function () {
+                        const counterTab = document.getElementById('counter-tab');
+                        if (counterTab) {
+                            new bootstrap.Tab(counterTab).show();
+                            updateMobileNavActive('counter');
+                        }
+                    });
+                }
+
+                if (mobileHelpBtn) {
+                    mobileHelpBtn.addEventListener('click', function () {
+                        const helpTab = document.getElementById('help-tab');
+                        if (helpTab) {
+                            new bootstrap.Tab(helpTab).show();
+                            updateMobileNavActive('help');
+                        }
+                    });
+                }
+
+                // Tab switching
+                const tabs = document.querySelectorAll('button[data-bs-toggle="tab"]');
+                tabs.forEach(tab => {
+                    tab.addEventListener('shown.bs.tab', function (e) {
+                        resizeCanvas();
+
+                        if (e.target.id === 'chamber-tab') {
+                            if (typeof updateMobileNavActive === 'function') updateMobileNavActive('chamber');
+                            drawHemocytometer();
+                        } else if (e.target.id === 'counter-tab') {
+                            if (typeof updateMobileNavActive === 'function') updateMobileNavActive('counter');
+                            if (countingCanvas) {
+                                drawCountingGrid();
+                                updateCellCount();
+                            }
+                        } else if (e.target.id === 'help-tab') {
+                            if (typeof updateMobileNavActive === 'function') updateMobileNavActive('help');
+                        }
+                    });
+                });
+
+                // Setup keyboard and canvas click events
+                setupKeyboardNavigation();
+                setupCanvasClickHandling();
+
+                // Setup window resize handler
+                window.addEventListener('resize', resizeCanvas);
+            }
+
+            function resizeCanvas() {
+                if (hemocytometerCanvas) {
+                    let canvasSize;
+                    if (window.innerWidth < 768) {
+                        canvasSize = Math.min(window.innerWidth - 30, 600);
+                    } else {
+                        canvasSize = 600;
+                    }
+
+                    hemocytometerCanvas.width = canvasSize;
+                    hemocytometerCanvas.height = canvasSize;
+
+                    drawHemocytometer();
+                }
+
+                if (countingCanvas) {
+                    let canvasSize;
+                    if (window.innerWidth < 768) {
+                        canvasSize = Math.min(window.innerWidth - 30, 600);
+                    } else {
+                        canvasSize = 600;
+                    }
+
+                    countingCanvas.width = canvasSize;
+                    countingCanvas.height = canvasSize;
+
+                    drawCountingGrid();
+                }
+            }
+
+            function initializeTooltips() {
+                try {
+                    const tooltipTriggerList = document.querySelectorAll('[title]');
+                    if (bootstrap && bootstrap.Tooltip) {
+                        [...tooltipTriggerList].map(tooltipTriggerEl => new bootstrap.Tooltip(tooltipTriggerEl));
+                    }
+                } catch (e) {
+                    console.error("Tooltip initialization error:", e);
+                }
+            }
+
+            // Initialize everything
+            setupAllEventListeners();
+            resizeCanvas();
+            initializeTooltips();
+
+            // Show welcome toast
+            setTimeout(() => {
+                showToast('Welcome to the Hemocytometer Simulator! Click Tutorial to begin.', 'primary');
+            }, 1000);
+        });
+    </script>
+</body>
+
+</html>

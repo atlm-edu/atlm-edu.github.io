@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Tm Calculator (NEB-Style) | ATLM Edu</title>
+
+    <!-- Primary Meta Tags -->
+    <meta name="title" content="Advanced Melting Temperature (Tm) Calculator">
+    <meta name="description"
+        content="Professional Tm calculator following NEB methodology with Owczarzy/Schildkraut corrections and dual primer support.">
+    <meta name="author" content="Sodikin Kurniawan">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@500;700;800&family=JetBrains+Mono:wght@500&display=swap"
+        rel="stylesheet">
+
+    <!-- Bootstrap CSS & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- MathJax for Formulas -->
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --hue: 260;
+            --sat: 75%;
+            --light: 58%;
+            --color-primary: hsl(var(--hue), var(--sat), var(--light));
+            --color-bg-1: hsl(220, 80%, 6%);
+            --color-bg-2: hsl(260, 80%, 10%);
+            --color-surface: rgba(255, 255, 255, 0.08);
+            --color-surface-hover: rgba(255, 255, 255, 0.14);
+            --color-border: rgba(255, 255, 255, 0.12);
+            --color-text: #ffffff;
+            --color-text-muted: rgba(255, 255, 255, 0.65);
+            --glass-blur: blur(30px);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.7);
+            --shadow-glow: 0 0 50px rgba(var(--hue), 80%, 50%, 0.4);
+            --radius-lg: 32px;
+            --radius-md: 20px;
+            --radius-sm: 15px;
+        }
+
+        [data-theme="light"] {
+            --color-bg-1: hsl(220, 45%, 97%);
+            --color-bg-2: hsl(260, 45%, 93%);
+            --color-surface: rgba(255, 255, 255, 0.55);
+            --color-surface-hover: rgba(255, 255, 255, 0.85);
+            --color-border: rgba(0, 0, 0, 0.09);
+            --color-text: #1a1a1a;
+            --color-text-muted: rgba(0, 0, 0, 0.6);
+            --shadow-lg: 0 25px 50px -12px rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            background: linear-gradient(135deg, var(--color-bg-1), var(--color-bg-2));
+            color: var(--color-text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+            transition: background 0.5s ease;
+        }
+
+        .bg-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: -1;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .blob {
+            position: absolute;
+            width: 65vw;
+            height: 65vw;
+            background: radial-gradient(circle, var(--color-primary) 0%, transparent 70%);
+            opacity: 0.18;
+            filter: blur(90px);
+            animation: float 35s infinite ease-in-out;
+        }
+
+        .blob:nth-child(1) {
+            top: -25%;
+            left: -25%;
+        }
+
+        .blob:nth-child(2) {
+            bottom: -25%;
+            right: -25%;
+            background: radial-gradient(circle, #00d2ff 0%, transparent 70%);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translate(0, 0) scale(1);
+            }
+
+            33% {
+                transform: translate(70px, -90px) scale(1.15);
+            }
+
+            66% {
+                transform: translate(-60px, 60px) scale(0.9);
+            }
+        }
+
+        .app-container {
+            width: 95%;
+            max-width: 1000px;
+            background: var(--color-surface);
+            backdrop-filter: var(--glass-blur);
+            -webkit-backdrop-filter: var(--glass-blur);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-lg);
+            padding: 50px;
+            box-shadow: var(--shadow-lg);
+            margin: 40px 0;
+            position: relative;
+        }
+
+        h1 {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 3.2rem;
+            margin: 0;
+            background: linear-gradient(to right, var(--color-text), var(--color-primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.04em;
+        }
+
+        .subtitle {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            margin-bottom: 40px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 50px;
+        }
+
+        .control-group {
+            display: flex;
+            gap: 18px;
+        }
+
+        .icon-btn {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text);
+            width: 50px;
+            height: 50px;
+            border-radius: var(--radius-sm);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .icon-btn:hover {
+            background: var(--color-surface-hover);
+            transform: translateY(-5px) scale(1.1);
+            color: var(--color-primary);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .section-card {
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-md);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: var(--color-text);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .form-control,
+        .form-select,
+        .input-group-text {
+            background: var(--color-surface);
+            border: 1px solid var(--color-border);
+            color: var(--color-text) !important;
+            border-radius: var(--radius-sm);
+            padding: 14px 18px;
+            border-width: 1.5px;
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            background: var(--color-surface-hover);
+            border-color: var(--color-primary);
+            box-shadow: 0 0 0 5px rgba(var(--hue), 80%, 50%, 0.18);
+        }
+
+        .btn-calculate {
+            background: var(--color-primary);
+            border: none;
+            color: white;
+            padding: 20px;
+            border-radius: var(--radius-md);
+            font-family: 'Outfit', sans-serif;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 15px 35px -10px var(--color-primary);
+            width: 100%;
+            margin-top: 10px;
+        }
+
+        .btn-calculate:hover {
+            filter: brightness(1.2);
+            transform: translateY(-6px);
+            box-shadow: 0 25px 45px -10px var(--color-primary);
+        }
+
+        #resultArea {
+            margin-top: 45px;
+            display: none;
+            animation: slideUp 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-main {
+            background: linear-gradient(145deg, rgba(var(--hue), 80%, 35%, 0.2), rgba(var(--hue), 80%, 15%, 0.45));
+            border: 1px solid var(--color-primary);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            position: relative;
+            overflow: hidden;
+            box-shadow: inset 0 0 30px rgba(var(--hue), 80%, 50%, 0.1);
+        }
+
+        .summary-box {
+            background: rgba(var(--hue), 80%, 50%, 0.12);
+            border: 2px dashed var(--color-primary);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            margin-bottom: 35px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            color: var(--color-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        .summary-box:hover {
+            background: rgba(var(--hue), 80%, 50%, 0.22);
+            transform: scale(1.02);
+        }
+
+        .summary-box::after {
+            content: '';
+            font-family: 'bootstrap-icons';
+            position: absolute;
+            right: 20px;
+            opacity: 0.5;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 35px;
+        }
+
+        .primer-result-box {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--color-border);
+            padding: 25px;
+            border-radius: var(--radius-md);
+            transition: all 0.3s;
+        }
+
+        .primer-result-box:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--color-primary);
+        }
+
+        .res-label {
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--color-text-muted);
+            margin-bottom: 8px;
+        }
+
+        .res-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.5rem;
+            color: var(--color-text);
+        }
+
+        .res-tm {
+            font-size: 2.5rem;
+            color: var(--color-primary);
+            line-height: 1;
+            font-weight: 800;
+        }
+
+        .res-wallace {
+            font-size: 0.85rem;
+            color: var(--color-primary);
+            opacity: 0.8;
+            margin-top: 5px;
+        }
+
+        .ta-badge {
+            background: rgba(var(--hue), 80%, 55%, 0.25);
+            color: var(--color-primary);
+            padding: 20px 35px;
+            border-radius: 60px;
+            font-weight: 800;
+            font-size: 2.2rem;
+            border: 2px solid var(--color-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 15px 30px rgba(var(--hue), 80%, 50%, 0.2);
+        }
+
+        .dtm-badge {
+            font-weight: 700;
+            padding: 6px 15px;
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+
+        .dtm-ok {
+            background: rgba(40, 167, 69, 0.25);
+            color: #2ecc71;
+        }
+
+        .dtm-warn {
+            background: rgba(255, 193, 7, 0.25);
+            color: #f1c40f;
+        }
+
+        .dtm-err {
+            background: rgba(220, 53, 69, 0.25);
+            color: #e74c3c;
+        }
+
+        .method-info {
+            background: rgba(var(--hue), 80%, 30%, 0.1);
+            border-left: 5px solid var(--color-primary);
+            padding: 20px;
+            border-radius: 0 var(--radius-md) var(--radius-md) 0;
+            margin-bottom: 30px;
+        }
+
+        .nav-tabs {
+            border: none;
+            margin-bottom: 25px;
+            gap: 15px;
+        }
+
+        .nav-link {
+            color: var(--color-text-muted);
+            border: 2px solid var(--color-border) !important;
+            border-radius: var(--radius-sm) !important;
+            padding: 12px 25px;
+            transition: all 0.3s;
+            font-weight: 600;
+        }
+
+        .nav-link.active {
+            background: var(--color-primary) !important;
+            color: white !important;
+            border-color: var(--color-primary) !important;
+            box-shadow: 0 10px 20px -5px var(--color-primary);
+        }
+
+        .reference-list li {
+            border-bottom: 1px solid var(--color-border);
+            padding: 15px 0;
+        }
+
+        .reference-list li:last-child {
+            border-bottom: none;
+        }
+
+        .ref-link {
+            color: var(--color-primary);
+            text-decoration: none;
+            font-weight: 600;
+        }
+
+        .ref-link:hover {
+            text-decoration: underline;
+        }
+
+        footer {
+            margin-top: auto;
+            padding: 50px;
+            color: var(--color-text-muted);
+            font-size: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 992px) {
+            .result-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 30px;
+                width: 98%;
+                margin: 15px 0;
+            }
+
+            h1 {
+                font-size: 2.2rem;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 25px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-mesh">
+        <div class="blob"></div>
+        <div class="blob"></div>
+    </div>
+
+    <div class="app-container">
+        <div class="header">
+            <div>
+                <h1 data-i18n="title">Advanced Tm Calculator</h1>
+                <div class="subtitle" data-i18n="subtitle">NEB-Style Methodology & Accuracy</div>
+            </div>
+            <div class="control-group">
+                <button class="icon-btn" id="langToggle" title="Switch Language">
+                    <i class="bi bi-globe"></i>
+                </button>
+                <button class="icon-btn" id="themeToggle" title="Toggle Theme">
+                    <i class="bi bi-moon"></i>
+                </button>
+            </div>
+        </div>
+
+        <form id="tmForm">
+            <!-- Kit Selection -->
+            <div class="section-card mb-4">
+                <h5 class="fw-bold mb-4 d-flex align-items-center">
+                    <i class="bi bi-flask-fill me-2 text-primary"></i> <span data-i18n="sec_kit">PCR Setup & Kit
+                        Methodology</span>
+                </h5>
+                <div class="row g-4 mb-3">
+                    <div class="col-md-4">
+                        <label class="form-label" data-i18n="label_group">Product Group</label>
+                        <select id="prodGroup" class="form-select">
+                            <!-- Dynamic -->
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" data-i18n="label_kit">Polymerase/Kit</label>
+                        <select id="pcrKit" class="form-select">
+                            <!-- Dynamic -->
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label" data-i18n="label_cp">Primer Conc.</label>
+                        <div class="input-group">
+                            <input type="number" id="cp" class="form-control" value="200" step="10">
+                            <button class="btn btn-outline-secondary" type="button" onclick="resetCt()"
+                                title="Reset to default">
+                                <i class="fas fa-sync-alt"></i>
+                            </button>
+                            <span class="input-group-text">nM</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="method-info small">
+                    <i class="bi bi-info-circle-fill me-2"></i>
+                    <strong data-i18n="method_label">Method:</strong>
+                    <span id="methodUsedText">SantaLucia (1998) + Owczarzy (2008)</span>
+                </div>
+
+                <div id="advancedParams" class="row g-4 mt-2 collapse">
+                    <div class="col-md-4">
+                        <label class="form-label small" data-i18n="label_cs">Salt Conc. (K+/Na+)</label>
+                        <div class="input-group">
+                            <input type="number" id="cs" class="form-control" value="50" step="5">
+                            <span class="input-group-text">mM</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small" data-i18n="label_cmg">Mg<sup>2+</sup> Conc.</label>
+                        <div class="input-group">
+                            <input type="number" id="cmg" class="form-control" value="1.5" step="0.1">
+                            <span class="input-group-text">mM</span>
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small" data-i18n="label_cdntp">dNTPs Conc.</label>
+                        <div class="input-group">
+                            <input type="number" id="cdntp" class="form-control" value="0.2" step="0.05">
+                            <span class="input-group-text">mM</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="text-center mt-4">
+                    <button type="button" class="btn btn-link btn-sm text-muted text-decoration-none"
+                        data-bs-toggle="collapse" data-bs-target="#advancedParams">
+                        <i class="bi bi-sliders2 me-1"></i> <span data-i18n="btn_toggle_params">Toggle Advanced
+                            Parameters</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Primers Input -->
+            <div class="row g-4 mb-4">
+                <div class="col-md-6">
+                    <div class="section-card h-100">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
+                            <i class="bi bi-arrow-right-circle-fill me-2 text-info"></i> <span
+                                data-i18n="label_primer1">Primer 1 (Forward)</span>
+                        </h5>
+                        <textarea id="primer1" class="form-control text-uppercase" rows="3"
+                            placeholder="GGCCTTGCAAAACCTT..." required></textarea>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="section-card h-100">
+                        <h5 class="fw-bold mb-3 d-flex align-items-center">
+                            <i class="bi bi-arrow-left-circle-fill me-2 text-warning"></i> <span
+                                data-i18n="label_primer2">Primer 2 (Reverse)</span>
+                        </h5>
+                        <textarea id="primer2" class="form-control text-uppercase" rows="3"
+                            placeholder="AAGGTTTTGCAAGGCC..." required></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-calculate">
+                <i class="bi bi-lightning-charge-fill me-2"></i> <span data-i18n="btn_calculate">Analyze Primer
+                    Pair</span>
+            </button>
+        </form>
+
+        <div id="resultArea">
+            <div class="result-main">
+                <!-- Summary Text -->
+                <div id="resSummary" class="summary-box" onclick="copySummary()" title="Click to copy summary">
+                    result is : Anneal at -- °C (at -- nM primer concentration), Primer 1: -- nt --% GC Tm: --°C and
+                    primer 2: -- nt --% GC Tm: --°C
+                </div>
+
+                <div class="text-center mb-5">
+                    <div class="res-label" data-i18n="res_ta_rec">Recommended Annealing Temp (Ta)</div>
+                    <div class="ta-badge" id="resTa">
+                        <i class="bi bi-thermometer-sun"></i> <span>-- °C</span>
+                    </div>
+                    <div class="mt-4">
+                        <span id="dtmBadge" class="dtm-badge">ΔTm: -- °C</span>
+                    </div>
+                </div>
+
+                <div class="result-grid">
+                    <!-- Primer 1 -->
+                    <div class="primer-result-box">
+                        <h6 class="fw-bold mb-4 border-bottom pb-2" data-i18n="res_p1">Primer 1 Profile</h6>
+                        <div class="mb-4">
+                            <div class="res-label">Thermodynamic Tm</div>
+                            <div class="res-tm" id="p1tm">-- °C</div>
+                            <div class="res-wallace" id="p1wallace">Wallace: -- °C</div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="res-label">Base Pair Count</div>
+                                <div class="res-value" id="p1len">-</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="res-label">GC Content</div>
+                                <div class="res-value" id="p1gc">- %</div>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <div class="res-label">Molecular Weight</div>
+                                <div class="res-value small" id="p1mw">- g/mol</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Primer 2 -->
+                    <div class="primer-result-box">
+                        <h6 class="fw-bold mb-4 border-bottom pb-2" data-i18n="res_p2">Primer 2 Profile</h6>
+                        <div class="mb-4">
+                            <div class="res-label">Thermodynamic Tm</div>
+                            <div class="res-tm" id="p2tm">-- °C</div>
+                            <div class="res-wallace" id="p2wallace">Wallace: -- °C</div>
+                        </div>
+                        <div class="row g-3">
+                            <div class="col-6">
+                                <div class="res-label">Base Pair Count</div>
+                                <div class="res-value" id="p2len">-</div>
+                            </div>
+                            <div class="col-6">
+                                <div class="res-label">GC Content</div>
+                                <div class="res-value" id="p2gc">- %</div>
+                            </div>
+                            <div class="col-12 mt-2">
+                                <div class="res-label">Molecular Weight</div>
+                                <div class="res-value small" id="p2mw">- g/mol</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Documentation Tabs -->
+        <ul class="nav nav-tabs mt-5" id="infoTabs" role="tablist">
+            <li class="nav-item">
+                <button class="nav-link active" id="calc-tab" data-bs-toggle="tab" data-bs-target="#calcInfo"
+                    type="button" role="tab" data-i18n="tab_neb">NEB Approach</button>
+            </li>
+            <li class="nav-item">
+                <button class="nav-link" id="lit-tab" data-bs-toggle="tab" data-bs-target="#litInfo" type="button"
+                    role="tab" data-i18n="tab_literatur">Scientific References</button>
+            </li>
+        </ul>
+        <div class="tab-content">
+            <div class="tab-pane fade show active" id="calcInfo" role="tabpanel">
+                <div class="section-card bg-opacity-10 border-0 p-4 mb-0">
+                    <h5 class="fw-bold mb-3" data-i18n="neb_title">The NEB Methodology</h5>
+                    <p class="text-muted mb-4" data-i18n="neb_intro">This tool aligns with the NEB approach for high
+                        accuracy in PCR optimization.</p>
+
+                    <div class="row g-4">
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary"><i class="bi bi-check2-circle me-2"></i> Salt Correction
+                            </h6>
+                            <p class="small text-muted" data-i18n="neb_salt">Uses <strong>Owczarzy (2008)</strong> as
+                                the default, and <strong>Schildkraut</strong>'s empirical method for Phusion enzymes to
+                                account for specific buffer components.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary"><i class="bi bi-check2-circle me-2"></i> Nearest-Neighbor
+                            </h6>
+                            <p class="small text-muted" data-i18n="neb_nn">Replaces simple GC-counting with
+                                thermodynamic stacking data from <strong>SantaLucia (1998)</strong>.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary"><i class="bi bi-check2-circle me-2"></i> Optimized $T_a$
+                            </h6>
+                            <p class="small text-muted" data-i18n="neb_ta">Explicitly recommends an annealing
+                                temperature optimized for the enzyme type, preventing underestimation in complex
+                                high-fidelity reactions.</p>
+                        </div>
+                        <div class="col-md-6">
+                            <h6 class="fw-bold text-primary"><i class="bi bi-check2-circle me-2"></i> Wallace Rule</h6>
+                            <p class="small text-muted" data-i18n="neb_wallace">Includes the rule-of-thumb $2^{\circ
+                                }C(A+T)+4^{\circ }C(G+C)$ for quick manual estimation of short primers (< 20 bases).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="tab-pane fade" id="litInfo" role="tabpanel">
+                <div class="section-card bg-opacity-10 border-0 p-4 mb-0">
+                    <ul class="reference-list list-unstyled small text-muted">
+                        <li>
+                            <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                            <strong>SantaLucia, J. (1998).</strong> A unified view of polymer, ensemble, and short
+                            oligonucleotide DNA thermodynamics.
+                            <em>PNAS, 95(4), 1460-1465.</em>
+                            <a href="https://doi.org/10.1073/pnas.95.4.1460" class="ref-link ms-2"
+                                target="_blank">[DOI]</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                            <strong>Owczarzy, R., et al. (2008).</strong> Predicting stability of DNA duplexes in
+                            solutions containing magnesium and monovalent cations.
+                            <em>Biochemistry, 47(19), 5336-5353.</em>
+                            <a href="https://doi.org/10.1021/bi702363u" class="ref-link ms-2" target="_blank">[DOI]</a>
+                        </li>
+                        <li>
+                            <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                            <strong>Schildkraut, C., & Lifson, S. (1965).</strong> Dependence of the melting temperature
+                            of DNA on salt concentration.
+                            <em>Biopolymers, 3(2), 195-208.</em>
+                        </li>
+                        <li>
+                            <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                            <strong>Von Ahsen, N., et al. (2001).</strong> Oligonucleotide melting temperatures under
+                            standard PCR conditions: a review and multi-center study.
+                            <em>Clinical Chemistry, 47, 1956-1961.</em>
+                        </li>
+                        <li>
+                            <i class="bi bi-bookmark-fill me-2 text-primary"></i>
+                            <strong>Sugimoto, N., et al. (1996).</strong> Improved thermodynamic parameters and
+                            prediction of molecular weight.
+                            <em>Nucleic Acids Research, 24, 4501-4505.</em>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2026 Sodikin Kurniawan | Powered by NEB-Style Calculations | ATLM Edu v2.5</p>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        const kitData = {
+            "Q5": {
+                "q5-0": { name: "Q5 High-Fidelity DNA Polymerase", cp: 500, cs: 150, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "q5-1": { name: "Q5 High-Fidelity 2X Master Mix", cp: 500, cs: 150, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Q5 Hot Start": {
+                "q5hs-0": { name: "Q5 Hot Start High-Fidelity DNA Polymerase", cp: 500, cs: 150, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "q5hs-1": { name: "Q5 Hot Start High-Fidelity 2X Master Mix", cp: 500, cs: 150, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Q5U Hot Start": {
+                "q5u-0": { name: "Q5U Hot Start High-Fidelity DNA Polymerase", cp: 500, cs: 170, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Q5 Blood Direct": {
+                "q5bd-0": { name: "Q5 Blood Direct 2X Master Mix", cp: 500, cs: 150, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "OneTaq": {
+                "onetaq-0": { name: "OneTaq DNA Polymerase (Standard Buffer)", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaq-1": { name: "OneTaq DNA Polymerase (GC Buffer)", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaq-2": { name: "OneTaq 2X Master Mix with Standard Buffer", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaq-3": { name: "OneTaq 2X Master Mix with GC Buffer", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaq-4": { name: "OneTaq Quick-Load 2X Master Mix with Standard Buffer", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaq-5": { name: "OneTaq Quick-Load 2X Master Mix with GC Buffer", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "OneTaq Hot Start": {
+                "onetaqhs-0": { name: "OneTaq Hot Start DNA Polymerase (Standard Buffer)", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaqhs-1": { name: "OneTaq Hot Start DNA Polymerase (GC Buffer)", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaqhs-2": { name: "OneTaq Hot Start 2X Master Mix with Standard Buffer", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaqhs-3": { name: "OneTaq Hot Start 2X Master Mix with GC Buffer", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaqhs-4": { name: "OneTaq Hot Start Quick-Load 2X Master Mix with Standard Buffer", cp: 200, cs: 54, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "onetaqhs-5": { name: "OneTaq Hot Start Quick-Load 2X Master Mix with GC Buffer", cp: 200, cs: 80, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Hot Start Taq": {
+                "hstaq-0": { name: "Hot Start Taq DNA Polymerase", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "hstaq-1": { name: "Hot Start Taq DNA Polymerase 2X Master Mix", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Taq DNA Polymerase": {
+                "taq-0": { name: "Taq DNA Polymerase with Standard Taq Buffer", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "taq-2": { name: "Taq DNA Polymerase with Thermopol Buffer", cp: 200, cs: 40, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "taqmaster-0": { name: "Taq 2X Master Mix", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "taqmaster-1": { name: "Taq 5X Master Mix", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "taqquickload-0": { name: "QuickLoad Taq 2X Master Mix", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "taqpcrkit-0": { name: "Taq PCR Kit (with Controls)", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "ctaq-0": { name: "Crimson Taq DNA Polymerase", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "multiplex-0": { name: "Multiplex PCR Master Mix", cp: 200, cs: 90, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "LongAmp Taq": {
+                "lataq-0": { name: "LongAmp Taq DNA Polymerase", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "lataq-1": { name: "LongAmp Taq 2X Master Mix", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "lataq-2": { name: "LongAmp Taq PCR Kit", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "lataq-3": { name: "Crimson LongAmp Taq DNA Polymerase", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "LongAmp Hot Start Taq": {
+                "lahstaq-0": { name: "LongAmp Hot Start Taq DNA Polymerase", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "lahstaq-1": { name: "LongAmp Hot Start Taq 2X Master Mix", cp: 400, cs: 100, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Hemo KlenTaq": {
+                "hktaq-0": { name: "Hemo KlenTaq", cp: 200, cs: 70, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Vent": {
+                "vent-0": { name: "Vent DNA Polymerase", cp: 200, cs: 40, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "vent-1": { name: "Vent (exo-) DNA Polymerase", cp: 200, cs: 40, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Deep Vent": {
+                "deepvent-0": { name: "Deep Vent DNA Polymerase", cp: 200, cs: 40, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' },
+                "deepvent-1": { name: "Deep Vent (exo-) Polymerase", cp: 200, cs: 40, cmg: 2.0, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            },
+            "Phusion": {
+                "phusion-0": { name: "Phusion High-Fidelity DNA Polymerase (HF Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusion-1": { name: "Phusion High-Fidelity DNA Polymerase (GC Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusion-2": { name: "Phusion High-Fidelity PCR Kit (HF Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusion-3": { name: "Phusion High-Fidelity PCR Kit (GC Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusion-4": { name: "Phusion High-Fidelity PCR Master Mix (HF Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusion-5": { name: "Phusion High-Fidelity PCR Master Mix (GC Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' }
+            },
+            "Phusion Hot Start Flex": {
+                "phusionflex-0": { name: "Phusion Hot Start Flex DNA Polymerase (HF Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusionflex-1": { name: "Phusion Hot Start Flex DNA Polymerase (GC Buffer)", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' },
+                "phusionflex-2": { name: "Phusion Hot Start Flex 2X Master Mix", cp: 500, cs: 222, cmg: 1.5, cdntp: 0.2, method: 'schildkraut', params: 'breslauer' }
+            },
+            "EpiMark Hot Start": {
+                "epimarkhs-0": { name: "EpiMark Hot Start Taq DNA Polymerase", cp: 200, cs: 55, cmg: 1.5, cdntp: 0.2, method: 'owczarzy', params: 'santa' }
+            }
+        };
+
+        const i18n = {
+            id: {
+                title: "Kalkulator Tm Lanjutan",
+                subtitle: "Metodologi Gaya NEB & Akurasi Tinggi",
+                sec_kit: "Penyiapan PCR & Metodologi Kit",
+                label_group: "Grup Produk",
+                label_kit: "Polimerase/Kit",
+                label_cp: "Kons. Primer",
+                label_cs: "Garam (K+/Na+)",
+                label_cmg: "Kons. Mg²⁺",
+                label_cdntp: "Kons. dNTPs",
+                method_label: "Metode:",
+                btn_toggle_params: "Tampilkan Parameter Lanjutan",
+                label_primer1: "Primer 1 (Forward)",
+                label_primer2: "Primer 2 (Reverse)",
+                btn_calculate: "Analisis Pasangan Primer",
+                res_ta_rec: "Suhu Annealing Direkomendasikan (Ta)",
+                res_p1: "Profil Primer 1",
+                res_p2: "Profil Primer 2",
+                tab_neb: "Pendekatan NEB",
+                tab_literatur: "Referensi Ilmiah",
+                formula_stack_title: "Model Termodinamika (Nearest-Neighbor)",
+                formula_stack_desc: "Semua perhitungan menggunakan parameter SantaLucia (1998) dengan koreksi garam modern.",
+                formula_correction_desc: "Koreksi Magnesium memperhitungkan kompetisi dNTP di mana Mg²⁺ bebas = Mg²⁺ total - dNTP.",
+                copy_msg: "Hasil disalin ke papan klip!",
+                neb_title: "Metodologi NEB",
+                neb_intro: "Alat ini menyelaraskan dengan pendekatan NEB untuk akurasi tinggi dalam optimasi PCR.",
+                neb_salt: "Menggunakan <strong>Owczarzy (2008)</strong> sebagai default, dan metode empiris <strong>Schildkraut</strong> untuk enzim Phusion.",
+                neb_nn: "Mengganti penghitungan GC sederhana dengan data termodinamika dari <strong>SantaLucia (1998)</strong>.",
+                neb_ta: "Merekomendasikan suhu annealing yang dioptimalkan untuk jenis enzim, mencegah remehkan nilai dalam reaksi kompleks.",
+                neb_wallace: "Menyertakan Aturan Wallace $2^{\circ }C(A+T)+4^{\circ }C(G+C)$ untuk estimasi cepat primer pendek (< 20 basa)."
+            },
+            en: {
+                title: "Advanced Tm Calculator",
+                subtitle: "NEB-Style Methodology & High Accuracy",
+                sec_kit: "PCR Setup & Kit Methodology",
+                label_group: "Product Group",
+                label_kit: "Polymerase/Kit",
+                label_cp: "Primer Conc.",
+                label_cs: "Salt (K+/Na+)",
+                label_cmg: "Mg²⁺ Conc.",
+                label_cdntp: "dNTPs Conc.",
+                method_label: "Method:",
+                btn_toggle_params: "Toggle Advanced Parameters",
+                label_primer1: "Primer 1 (Forward)",
+                label_primer2: "Primer 2 (Reverse)",
+                btn_calculate: "Analyze Primer Pair",
+                res_ta_rec: "Recommended Annealing Temp (Ta)",
+                res_p1: "Primer 1 Profile",
+                res_p2: "Primer 2 Profile",
+                tab_neb: "NEB Approach",
+                tab_literatur: "Scientific References",
+                copy_msg: "Results copied to clipboard!",
+                neb_title: "The NEB Methodology",
+                neb_intro: "This tool aligns with the NEB approach for high accuracy in PCR optimization.",
+                neb_salt: "Uses <strong>Owczarzy (2008)</strong> as the default, and <strong>Schildkraut</strong>'s empirical method for Phusion enzymes.",
+                neb_nn: "Replaces simple GC-counting with thermodynamic stacking data from <strong>SantaLucia (1998)</strong>.",
+                neb_ta: "Explicitly recommends an annealing temperature optimized for the enzyme type, preventing underestimation.",
+                neb_wallace: "Includes the Wallace Rule $2^{\circ }C(A+T)+4^{\circ }C(G+C)$ for quick manual estimation of short primers (< 20 bases)."
+            }
+        };
+
+        const weights = { 'A': 313.2, 'T': 304.2, 'C': 289.2, 'G': 329.2 };
+        // NEB Modified Breslauer (1986) params
+        const arrayH_Br = { "aa": -9.1, "tt": -9.1, "at": -8.6, "ta": -6, "ca": -5.8, "tg": -5.8, "gt": -6.5, "ac": -6.5, "ct": -7.8, "ag": -7.8, "ga": -5.6, "tc": -5.6, "cg": -11.9, "gc": -11.1, "gg": -11, "cc": -11 };
+        const arrayS_Br = { "aa": -24, "tt": -24, "at": -23.9, "ta": -16.9, "ca": -12.9, "tg": -12.9, "gt": -17.3, "ac": -17.3, "ct": -20.8, "ag": -20.8, "ga": -13.5, "tc": -13.5, "cg": -27.8, "gc": -26.7, "gg": -26.6, "cc": -26.6 };
+
+        // SantaLucia (1998) params
+        const arrayH_Sa = { "aa": -7.9, "tt": -7.9, "at": -7.2, "ta": -7.2, "ca": -8.5, "tg": -8.5, "gt": -8.4, "ac": -8.4, "ct": -7.8, "ag": -7.8, "ga": -8.2, "tc": -8.2, "cg": -10.6, "gc": -9.8, "gg": -8, "cc": -8 };
+        const arrayS_Sa = { "aa": -22.2, "tt": -22.2, "at": -20.4, "ta": -21.3, "ca": -22.7, "tg": -22.7, "gt": -22.4, "ac": -22.4, "ct": -21, "ag": -21, "ga": -22.2, "tc": -22.2, "cg": -27.2, "gc": -24.4, "gg": -19.9, "cc": -19.9 };
+
+        let currentLang = 'id';
+
+        function updateLang() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                el.innerText = i18n[currentLang][key] || el.innerText;
+            });
+            document.documentElement.lang = currentLang;
+        }
+
+        document.getElementById('langToggle').addEventListener('click', () => {
+            currentLang = currentLang === 'id' ? 'en' : 'id';
+            updateLang();
+        });
+
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            document.documentElement.setAttribute('data-theme', newTheme);
+            document.getElementById('themeToggle').innerHTML = newTheme === 'light' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon"></i>';
+        });
+
+        const prodGroup = document.getElementById('prodGroup');
+        const pcrKit = document.getElementById('pcrKit'); // This element is no longer used for selection, but might exist in HTML
+
+        function resetCt() {
+            const group = prodGroup.value;
+            const kit = pcrKit.value;
+            if (kitData[group] && kitData[group][kit]) {
+                document.getElementById('cp').value = kitData[group][kit].cp;
+            }
+        }
+
+        function updateKitList() {
+            const group = prodGroup.value;
+            const kits = kitData[group];
+            pcrKit.innerHTML = '';
+            if (!kits) return;
+            for (let k in kits) {
+                const opt = document.createElement('option');
+                opt.value = k;
+                opt.innerText = kits[k].name;
+                pcrKit.appendChild(opt);
+            }
+            updateParams();
+        }
+
+        function updateParams() {
+            const group = prodGroup.value;
+            const kit = pcrKit.value;
+            if (!kitData[group] || !kitData[group][kit]) return;
+
+            const data = kitData[group][kit];
+            document.getElementById('cp').value = data.cp;
+            document.getElementById('cs').value = data.cs;
+            document.getElementById('cmg').value = data.cmg;
+            document.getElementById('cdntp').value = data.cdntp;
+
+            const methodText = data.method === 'schildkraut' ? 'SantaLucia (1998) + Schildkraut & Lifson' : 'SantaLucia (1998) + Owczarzy (2008)';
+            document.getElementById('methodUsedText').innerText = methodText;
+        }
+
+        function resetCt() {
+            const group = prodGroup.value;
+            const kit = pcrKit.value;
+            if (kitData[group] && kitData[group][kit]) {
+                document.getElementById('cp').value = kitData[group][kit].cp;
+            }
+        }
+
+        // Populate the prodGroup dropdown with product groups
+        function populateProdGroup() {
+            prodGroup.innerHTML = '';
+            for (const groupName in kitData) {
+                const opt = document.createElement('option');
+                opt.value = groupName;
+                opt.innerText = groupName;
+                prodGroup.appendChild(opt);
+            }
+            // Set default selection or trigger update for the first item
+            if (Object.keys(kitData).length > 0) {
+                prodGroup.value = Object.keys(kitData)[0]; // Select the first group by default
+            }
+        }
+
+        prodGroup.addEventListener('change', updateKitList);
+        pcrKit.addEventListener('change', updateParams);
+
+        // Initial population and parameter update
+        populateProdGroup();
+        updateKitList();
+
+
+        function calculateThermoTm(primer, method, group) {
+            const kit = pcrKit.value;
+            const activeKit = kitData[prodGroup.value][kit];
+            const useBreslauer = activeKit && activeKit.params === 'breslauer';
+
+            const H_arr = useBreslauer ? arrayH_Br : arrayH_Sa;
+            const S_arr = useBreslauer ? arrayS_Br : arrayS_Sa;
+
+            const cs = parseFloat(document.getElementById("cs").value) / 1000; // M
+            const cpVal = parseFloat(document.getElementById("cp").value);
+            const cp = cpVal / 1000000000; // M
+            const cmg = parseFloat(document.getElementById("cmg").value) / 1000; // M
+            const cdntp = parseFloat(document.getElementById("cdntp").value) / 1000; // M
+
+            let h = 0, s = 0;
+            const gcFrac = (primer.match(/[GC]/g) || []).length / primer.length;
+            const n = primer.length;
+
+            if (useBreslauer) {
+                // NEB Method 1: Breslauer initiation
+                s += -10.8;
+                h += 0;
+            } else {
+                // SantaLucia initiation
+                const first = primer[0], last = primer[n - 1];
+                if ('GC'.includes(first)) { h += 0.1; s -= 2.8; } else { h += 2.3; s += 4.1; }
+                if ('GC'.includes(last)) { h += 0.1; s -= 2.8; } else { h += 2.3; s += 4.1; }
+            }
+
+            for (let i = 0; i < n - 1; i++) {
+                const pair = primer.substr(i, 2).toLowerCase();
+                h += H_arr[pair] || 0;
+                s += S_arr[pair] || 0;
+            }
+
+            const R = 1.987;
+
+            // NEB JS logic uses l = 1e-6 * ct; where ct is nM.
+            // This is effectively Millimolar. Our cp is in Molar.
+            const l = cp;
+
+            // Thermodynamic Tm at 1M NaCl
+            const tm1M = ((1000 * h) / (s + (R * Math.log(l)))) - 273.15;
+            const invTm1M = 1 / (tm1M + 273.15);
+
+            let tmFinalK = 0;
+
+            if (method === 'schildkraut') {
+                tmFinalK = (tm1M + 273.15) + (16.6 * Math.log10(cs));
+            } else {
+                const freeMg = Math.max(0.0001, cmg - cdntp);
+                const r = Math.sqrt(freeMg) / cs;
+
+                if (freeMg > 0.0001 && r > 0.22) {
+                    const LMg = Math.log(freeMg);
+                    const a = 3.92e-5, b = -9.11e-6, c = 6.26e-5, d = 1.42e-5;
+                    const e = -4.82e-4, f = 5.25e-4, g = 8.31e-5;
+
+                    const correction = a + (b * LMg) + gcFrac * (c + (d * LMg)) +
+                        (1 / (2 * (n - 1))) * (e + (f * LMg) + (g * Math.pow(LMg, 2)));
+                    tmFinalK = 1 / (invTm1M + correction);
+                } else {
+                    const lnMon = Math.log(cs);
+                    const correction = (4.29e-5 * gcFrac - 3.95e-5) * lnMon + 9.4e-6 * Math.pow(lnMon, 2);
+                    tmFinalK = 1 / (invTm1M + correction);
+                }
+            }
+
+            return tmFinalK - 273.15;
+        }
+
+        function calculateWallaceTm(primer) {
+            const at = (primer.match(/[AT]/g) || []).length;
+            const gc = (primer.match(/[GC]/g) || []).length;
+            return (2 * at) + (4 * gc);
+        }
+
+        function getMW(primer) {
+            let weight = 0;
+            for (let char of primer) weight += weights[char] || 0;
+            return weight + (primer.length > 0 ? 61.96 : 0);
+        }
+
+        function copySummary() {
+            const text = document.getElementById('resSummary').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert(currentLang === 'id' ? "Hasil disalin!" : "Result copied!");
+            });
+        }
+
+        function getAnnealTemp(p1, tm1, p2, tm2, group, kit) {
+            const minLen = Math.min(p1.length, p2.length);
+            const minTm = Math.min(tm1, tm2);
+            let ta = minTm;
+
+            switch (group) {
+                case "Taq DNA Polymerase":
+                case "Hemo KlenTaq":
+                case "OneTaq":
+                case "OneTaq Hot Start":
+                case "EpiMark Hot Start":
+                case "Hot Start Taq":
+                    if (minLen > 7) ta = minTm - 5;
+                    if (ta > 68) ta = 68;
+                    break;
+                case "LongAmp Taq":
+                case "LongAmp Hot Start Taq":
+                    if (minLen > 7) ta = minTm - 5;
+                    if (ta > 65) ta = 65;
+                    break;
+                case "Vent":
+                case "Deep Vent":
+                    if (minLen > 20) ta = minTm - 2;
+                    if (ta > 72) ta = 72;
+                    break;
+                case "Phusion":
+                case "Phusion Hot Start Flex":
+                    ta = 0.93 * minTm + 7.5;
+                    if (ta > 72) ta = 72;
+                    break;
+                case "Q5":
+                case "Q5 Hot Start":
+                case "Q5 Blood Direct":
+                    if (minLen > 7) ta = minTm + 1;
+                    if (ta > 72) ta = 72;
+                    break;
+                case "Q5U Hot Start":
+                    if (minLen > 7) ta = minTm + 2;
+                    if (ta > 72) ta = 72;
+                    break;
+                case "Master Mix":
+                    const kitKey = kit.toLowerCase();
+                    if (kitKey.indexOf("q5u") !== -1) {
+                        if (minLen > 7) ta = minTm + 2;
+                        if (ta > 72) ta = 72;
+                    } else if (kitKey.indexOf("q5") !== -1) {
+                        if (minLen > 7) ta = minTm + 1;
+                        if (ta > 72) ta = 72;
+                    } else if (kitKey.indexOf("phusion") !== -1) {
+                        ta = 0.93 * minTm + 7.5;
+                        if (ta > 72) ta = 72;
+                    } else if (kitKey.indexOf("vent") !== -1 || kitKey.indexOf("deep") !== -1) {
+                        if (minLen > 20) ta = minTm - 2;
+                        if (ta > 72) ta = 72;
+                    } else {
+                        if (minLen > 7) ta = minTm - 5;
+                        if (ta > 68) ta = 68;
+                    }
+                    break;
+                default:
+                    ta = minTm;
+            }
+            return Math.round(10 * ta) / 10;
+        }
+
+        document.getElementById('tmForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const p1 = document.getElementById('primer1').value.trim().toUpperCase().replace(/[^ATGC]/g, '');
+            const p2 = document.getElementById('primer2').value.trim().toUpperCase().replace(/[^ATGC]/g, '');
+
+            if (p1.length < 4 || p2.length < 4) {
+                alert("Minimum length is 4 bases.");
+                return;
+            }
+
+            const group = prodGroup.value;
+            const kit = pcrKit.value;
+            if (!kitData[group] || !kitData[group][kit]) {
+                alert("Please select a valid kit.");
+                return;
+            }
+            const activeKit = kitData[group][kit];
+
+            const tm1 = calculateThermoTm(p1, activeKit.method, group);
+            const tm2 = calculateThermoTm(p2, activeKit.method, group);
+
+            const w1 = calculateWallaceTm(p1);
+            const w2 = calculateWallaceTm(p2);
+
+            const dtm = Math.abs(tm1 - tm2);
+            // Unified Ta logic using NEB matrix
+            const ta = getAnnealTemp(p1, tm1, p2, tm2, group, kit);
+
+            const gc1 = (100 * (p1.match(/[GC]/g) || []).length / p1.length).toFixed(1);
+            const gc2 = (100 * (p2.match(/[GC]/g) || []).length / p2.length).toFixed(1);
+
+            // Update UI
+            document.getElementById('p1tm').innerText = tm1.toFixed(1) + ' °C';
+            document.getElementById('p1wallace').innerText = `Wallace: ${w1} °C`;
+            document.getElementById('p1len').innerText = p1.length;
+            document.getElementById('p1gc').innerText = gc1 + ' %';
+            document.getElementById('p1mw').innerText = getMW(p1).toFixed(1) + ' g/mol';
+
+            document.getElementById('p2tm').innerText = tm2.toFixed(1) + ' °C';
+            document.getElementById('p2wallace').innerText = `Wallace: ${w2} °C`;
+            document.getElementById('p2len').innerText = p2.length;
+            document.getElementById('p2gc').innerText = gc2 + ' %';
+            document.getElementById('p2mw').innerText = getMW(p2).toFixed(1) + ' g/mol';
+
+            document.getElementById('resTa').querySelector('span').innerText = ta.toFixed(1) + ' °C';
+
+            const dtmBadge = document.getElementById('dtmBadge');
+            dtmBadge.innerText = `ΔTm: ${dtm.toFixed(1)} °C`;
+            dtmBadge.className = 'dtm-badge ' + (dtm < 3 ? 'dtm-ok' : (dtm < 5 ? 'dtm-warn' : 'dtm-err'));
+
+            const summary = `result is : Anneal at ${ta.toFixed(1)} °C (at ${document.getElementById('cp').value} nM primer concentration), Primer 1: ${p1.length} nt ${gc1}% GC Tm: ${tm1.toFixed(1)}°C and primer 2: ${p2.length} nt ${gc2}% GC Tm: ${tm2.toFixed(1)}°C`;
+            document.getElementById('resSummary').innerText = summary;
+
+            document.getElementById('resultArea').style.display = 'block';
+            document.getElementById('resultArea').scrollIntoView({ behavior: 'smooth' });
+        });
+
+        updateLang();
+    </script>
+</body>
+
+</html>

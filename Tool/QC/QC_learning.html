@@ -1,0 +1,1024 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student QC Learning Dashboard | Medical Laboratory Science</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap"
+        rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #4361ee;
+            --secondary-color: #3f37c9;
+            --accent-color: #4895ef;
+            --bg-color: #f8f9fa;
+            --card-border: #e9ecef;
+            --sidebar-width: 350px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            padding-bottom: 50px;
+        }
+
+        .learning-header {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+            padding: 1.5rem 0;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            border: 1px solid var(--card-border);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+            /* overflow: hidden; Removed to allow dropdowns to show */
+        }
+
+        .card-header {
+            background-color: white;
+            border-bottom: 1px solid var(--card-border);
+            font-weight: 600;
+            padding: 1rem 1.25rem;
+        }
+
+        .info-tooltip {
+            cursor: help;
+            color: var(--primary-color);
+        }
+
+        .formula-box {
+            background-color: #fff;
+            border-left: 4px solid var(--primary-color);
+            padding: 1rem;
+            margin-bottom: 1rem;
+            border-radius: 0 4px 4px 0;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .calculation-step {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9em;
+            color: #444;
+            background: #f8f9fa;
+            padding: 0.5rem;
+            border-radius: 4px;
+            margin-top: 0.5rem;
+        }
+
+        .concept-title {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin-bottom: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Highlight inputs engaged in learning */
+        .input-highlight {
+            box-shadow: 0 0 0 3px rgba(67, 97, 238, 0.3);
+            border-color: var(--primary-color) !important;
+        }
+
+        /* Data Grid */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .data-grid input {
+            text-align: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+        }
+
+        /* Scrollable Sidebar for Content */
+        .sticky-learning-panel {
+            position: sticky;
+            top: 20px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Violation Alerts */
+        .violation-alert {
+            border-left: 4px solid #dc3545;
+            background-color: #fff5f5;
+            padding: 0.75rem;
+            margin-bottom: 0.5rem;
+            border-radius: 4px;
+        }
+
+        .violation-title {
+            color: #dc3545;
+            font-weight: 700;
+            font-size: 0.9em;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header class="learning-header">
+        <div class="container-fluid px-4">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2 class="mb-0 fw-bold"><i class="bi bi-mortarboard-fill me-2"></i>QC Learning Module</h2>
+                    <p class="mb-0 opacity-75">Interactive Quality Control Education for Laboratory Students</p>
+                </div>
+                <div>
+                    <a href="QC.html" class="btn btn-outline-light btn-sm"><i class="bi bi-box-arrow-right me-1"></i> Go
+                        to Pro Dashboard</a>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container-fluid px-4">
+        <div class="row g-4">
+
+            <!-- Left Column: Inputs & Chart (The "Lab" Area) -->
+            <div class="col-lg-7">
+
+                <!-- 1. Lab Configuration (Simplified) -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between">
+                        <span>1. Setup Control Parameters</span>
+                        <i class="bi bi-info-circle info-tooltip" data-bs-toggle="popover" title="Setup Phase"
+                            data-bs-content="Before running QC, you must define the expected values (Target Mean & SD) usually found on the control insert/package."></i>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Target Mean <i
+                                        class="bi bi-question-circle-fill text-muted ms-1" style="font-size: 0.7em;"
+                                        title="Expected average value from manufacturer"></i></label>
+                                <input type="number" step="0.01" class="form-control" id="targetMean"
+                                    placeholder="e.g. 100">
+                                <small class="text-muted d-block mt-1">The expected central value.</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Target SD <i
+                                        class="bi bi-question-circle-fill text-muted ms-1" style="font-size: 0.7em;"
+                                        title="Expected Standard Deviation"></i></label>
+                                <input type="number" step="0.01" class="form-control" id="targetSD"
+                                    placeholder="e.g. 4">
+                                <small class="text-muted d-block mt-1">Acceptable variation (1SD).</small>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Total Error Allowable (TEa %) <i
+                                        class="bi bi-question-circle-fill text-muted ms-1" style="font-size: 0.7em;"
+                                        title="Max error allowed before results are unreliable"></i></label>
+                                <input type="number" step="0.1" class="form-control" id="teaValue"
+                                    placeholder="e.g. 10">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-check-label d-block mb-2">&nbsp;</label>
+                                <button class="btn btn-primary w-100" onclick="updateDashboard()"><i
+                                        class="bi bi-check-lg me-1"></i> Apply Settings</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. Data Entry -->
+                <div class="card">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <span>2. Enter Daily QC Results</span>
+                        <div class="dropdown">
+                            <button class="btn btn-sm btn-secondary dropdown-toggle" type="button"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-play-circle me-1"></i> Load Demo Scenario
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <h6 class="dropdown-header">Normal</h6>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('normal')">Normal Data (In
+                                        Control)</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <h6 class="dropdown-header">Single Rule Violations</h6>
+                                </li>
+                                <li><a class="dropdown-item text-warning" href="#" onclick="loadDemoData('12s')">1-2s
+                                        Warning</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('13s')">1-3s
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('R4s')">R-4s
+                                        Violation</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <h6 class="dropdown-header">Systematic / Multirules</h6>
+                                </li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('22s')">2-2s
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#"
+                                        onclick="loadDemoData('2of32s')">2of3-2s Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('41s')">4-1s
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('31s')">3-1s
+                                        Violation</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <h6 class="dropdown-header">Consecutive / Trend</h6>
+                                </li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('trend')">7T
+                                        (Trend)</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('6x')">6x
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('8x')">8x
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('9x')">9x
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('10x')">10x
+                                        Violation</a></li>
+                                <li><a class="dropdown-item text-danger" href="#" onclick="loadDemoData('12x')">12x
+                                        Violation</a></li>
+                            </ul>
+                            <button class="btn btn-sm btn-outline-danger ms-2" onclick="clearData()">Clear</button>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="data-grid" id="dataGrid">
+                            <!-- Generated by JS -->
+                        </div>
+                        <small class="text-muted mt-2 d-block">* Enter values manually or load a scenario.</small>
+                    </div>
+                </div>
+
+                <!-- 3. Levey-Jennings Chart -->
+                <div class="card">
+                    <div class="card-header">
+                        3. Levey-Jennings Chart Visualization
+                    </div>
+                    <div class="card-body">
+                        <div style="height: 400px; width: 100%;">
+                            <canvas id="qcChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Right Column: Educational Panel (Sticky) -->
+            <div class="col-lg-5">
+                <div class="sticky-learning-panel">
+
+                    <!-- QC Quiz Zone (New) -->
+                    <div class="card border-info mb-4">
+                        <div
+                            class="card-header bg-info-subtle text-dark border-info d-flex justify-content-between align-items-center">
+                            <span><i class="bi bi-controller me-2"></i>QC Challenge Mode</span>
+                            <span class="badge bg-primary rounded-pill" id="scoreBoard">Score: 0 / 0</span>
+                        </div>
+                        <div class="card-body text-center">
+                            <div id="quizStartArea">
+                                <p class="small text-muted mb-3">Test your skills! Can you identify the error without
+                                    help?</p>
+                                <button class="btn btn-primary w-100" onclick="startQuiz()">
+                                    <i class="bi bi-shuffle me-1"></i> Start Mystery Case
+                                </button>
+                            </div>
+
+                            <div id="quizActiveArea" class="d-none">
+                                <p class="fw-bold mb-2">What is the status of this run?</p>
+                                <div class="d-grid gap-2">
+                                    <button class="btn btn-outline-success btn-sm" onclick="submitAnswer('accept')">
+                                        <i class="bi bi-check-lg me-1"></i> Accept (In Control)
+                                    </button>
+                                    <button class="btn btn-outline-warning btn-sm" onclick="submitAnswer('random')">
+                                        <i class="bi bi-exclamation-triangle me-1"></i> Reject (Random Error)
+                                    </button>
+                                    <button class="btn btn-outline-danger btn-sm" onclick="submitAnswer('systematic')">
+                                        <i class="bi bi-x-octagon me-1"></i> Reject (Systematic Error)
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div id="quizFeedback" class="mt-3 small fw-bold"></div>
+                        </div>
+                    </div>
+
+                    <!-- Westgard Rule Analysis -->
+                    <div class="card border-warning mb-4" id="westgardCard">
+                        <div class="card-header bg-warning-subtle text-dark border-warning">
+                            <i class="bi bi-shield-check me-2"></i>Westgard Rule Analysis
+                        </div>
+                        <div class="card-body">
+                            <p class="small text-muted mb-2">Automated checking of common "Westgard Rules" to validate
+                                the analytical run.</p>
+                            <div id="westgardStatus">
+                                <div class="text-success small"><i class="bi bi-check-circle-fill me-1"></i>Run Accepted
+                                    (In Control)</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Statistics Breakdown -->
+                    <div class="card border-primary">
+                        <div class="card-header bg-primary text-white">
+                            <i class="bi bi-calculator me-2"></i>Detailed Statistics & Formulas
+                        </div>
+                        <div class="card-body">
+                            <!-- Mean Calculation -->
+                            <div class="mb-4">
+                                <div class="concept-title" data-bs-toggle="collapse" href="#calcMean" role="button"
+                                    aria-expanded="true">
+                                    <i class="bi bi-chevron-down"></i> Mean (Average)
+                                </div>
+                                <div class="collapse show" id="calcMean">
+                                    <p class="small text-muted mb-2">The central tendency. Sum of all values divided by
+                                        count.</p>
+                                    <div class="formula-box">
+                                        $$ \bar{x} = \frac{\sum x_i}{n} $$
+                                    </div>
+                                    <div class="calculation-step" id="stepMean">
+                                        Waiting for data...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- SD Calculation -->
+                            <div class="mb-4">
+                                <div class="concept-title" data-bs-toggle="collapse" href="#calcSD" role="button"
+                                    aria-expanded="true">
+                                    <i class="bi bi-chevron-down"></i> Standard Deviation (SD)
+                                </div>
+                                <div class="collapse show" id="calcSD">
+                                    <p class="small text-muted mb-2">Dispersion around the mean. Higher SD = less
+                                        precision.</p>
+                                    <div class="formula-box">
+                                        $$ s = \sqrt{\frac{\sum(x_i - \bar{x})^2}{n-1}} $$
+                                    </div>
+                                    <div class="calculation-step" id="stepSD">
+                                        Waiting for data...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- CV Calculation -->
+                            <div class="mb-4">
+                                <div class="concept-title" data-bs-toggle="collapse" href="#calcCV" role="button"
+                                    aria-expanded="true">
+                                    <i class="bi bi-chevron-down"></i> Coefficient of Variation (CV%)
+                                </div>
+                                <div class="collapse show" id="calcCV">
+                                    <p class="small text-muted mb-2">Relative precision.</p>
+                                    <div class="formula-box">
+                                        $$ CV\% = \frac{SD}{\bar{x}} \times 100 $$
+                                    </div>
+                                    <div class="calculation-step" id="stepCV">
+                                        Waiting for data...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Bias Calculation -->
+                            <div class="mb-4">
+                                <div class="concept-title" data-bs-toggle="collapse" href="#calcBias" role="button"
+                                    aria-expanded="true">
+                                    <i class="bi bi-chevron-down"></i> Bias (Accuracy)
+                                </div>
+                                <div class="collapse show" id="calcBias">
+                                    <div class="formula-box">
+                                        $$ Bias\% = \frac{\bar{x}_{lab} - \bar{x}_{target}}{\bar{x}_{target}} \times 100
+                                        $$
+                                    </div>
+                                    <div class="calculation-step" id="stepBias">
+                                        Waiting for data...
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Sigma Metric -->
+                            <div class="mb-0">
+                                <div class="concept-title" data-bs-toggle="collapse" href="#calcSigma" role="button"
+                                    aria-expanded="true">
+                                    <i class="bi bi-chevron-down"></i> Sigma Metric
+                                </div>
+                                <div class="collapse show" id="calcSigma">
+                                    <div class="formula-box">
+                                        $$ \sigma = \frac{TE_a - |Bias\%|}{CV\%} $$
+                                    </div>
+                                    <div class="calculation-step" id="stepSigma">
+                                        Waiting for data...
+                                    </div>
+                                    <div class="mt-2" id="sigmaVerdict"></div>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- Input Description Guide -->
+                    <div class="card mt-4">
+                        <div class="card-header bg-light">
+                            <i class="bi bi-book-half me-2"></i>Input Functions Dictionary
+                        </div>
+                        <div class="card-body">
+                            <div class="accordion" id="dictAccordion">
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#dictTargetMean">
+                                            Target Mean & SD
+                                        </button>
+                                    </h2>
+                                    <div id="dictTargetMean" class="accordion-collapse collapse"
+                                        data-bs-parent="#dictAccordion">
+                                        <div class="accordion-body small">
+                                            These are fixed values established before testing begins.
+                                            <ul>
+                                                <li><strong>Target Mean:</strong> The "Bullseye". Usually obtained from
+                                                    the control manufacturer's package insert.</li>
+                                                <li><strong>Target SD:</b> The "Acceptable Range". Also from the
+                                                        manufacturer.</li>
+                                            </ul>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header">
+                                        <button class="accordion-button collapsed" type="button"
+                                            data-bs-toggle="collapse" data-bs-target="#dictTEa">
+                                            TEa (Total Error Allowable)
+                                        </button>
+                                    </h2>
+                                    <div id="dictTEa" class="accordion-collapse collapse"
+                                        data-bs-parent="#dictAccordion">
+                                        <div class="accordion-body small">
+                                            Defined by regulatory bodies (CLIA, Rilibak). It is the maximum amount of
+                                            error allowed for a test result to still be considered medically valid. Use
+                                            this to calculate Sigma.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- Logic ---
+        const TotalPoints = 30;
+        let myChart = null;
+
+        // Default state
+        let qcData = {
+            targetMean: 100,
+            targetSD: 5,
+            tea: 10,
+            values: new Array(TotalPoints).fill(null) // null means empty
+        };
+
+        // Quiz State
+        let quizState = {
+            active: false,
+            correctType: null, // 'accept', 'random', 'systematic'
+            correctRule: null,
+            score: 0,
+            total: 0
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDataGrid();
+            // Init with some demo values for learning
+            document.getElementById('targetMean').value = 100;
+            document.getElementById('targetSD').value = 5;
+            document.getElementById('teaValue').value = 10;
+
+            // Initial chart
+            updateDashboard();
+
+            // Enable bootstrap popovers
+            const popoverTriggerList = document.querySelectorAll('[data-bs-toggle="popover"]')
+            const popoverList = [...popoverTriggerList].map(popoverTriggerEl => new bootstrap.Popover(popoverTriggerEl))
+        });
+
+        function initDataGrid() {
+            const grid = document.getElementById('dataGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= TotalPoints; i++) {
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.className = 'form-control form-control-sm';
+                input.placeholder = i;
+                input.id = `val_${i}`;
+                input.oninput = () => {
+                    qcData.values[i - 1] = input.value === "" ? null : parseFloat(input.value);
+                    updateDashboard();
+                };
+                grid.appendChild(input);
+            }
+        }
+
+        function clearData() {
+            qcData.values.fill(null);
+            for (let i = 1; i <= TotalPoints; i++) {
+                document.getElementById(`val_${i}`).value = '';
+            }
+            updateDashboard();
+        }
+
+        function loadDemoData(type) {
+            clearData();
+            let mean = parseFloat(document.getElementById('targetMean').value) || 100;
+            let sd = parseFloat(document.getElementById('targetSD').value) || 5;
+            let newData = [];
+
+            // Helper for random normal distribution
+            const randomNormal = () => {
+                let u1 = Math.random(), u2 = Math.random();
+                return Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            };
+
+            // Generate 15 points of base normal data first
+            for (let i = 0; i < 15; i++) {
+                newData.push(parseFloat((mean + randomNormal() * sd * 0.5).toFixed(1)));
+            }
+
+            // Append pattern based on type
+            const lastIdx = 15;
+
+            // Helper to set value
+            const setVal = (offset, zScore) => {
+                newData[lastIdx + offset] = parseFloat((mean + (zScore * sd)).toFixed(1));
+            };
+
+            switch (type) {
+                case 'normal':
+                    for (let i = 0; i < 5; i++) newData.push(parseFloat((mean + randomNormal() * sd * 0.8).toFixed(1)));
+                    break;
+                case '12s': // Warning: > 2SD
+                    setVal(0, 2.5); // +2.5 SD
+                    break;
+                case '13s': // Reject: > 3SD
+                    setVal(0, 3.5); // +3.5 SD
+                    break;
+                case '22s': // Reject: 2 consecutive > 2 SD
+                    setVal(0, 2.2);
+                    setVal(1, 2.3);
+                    break;
+                case '2of32s': // Reject: 2 of 3 > 2SD
+                    setVal(0, 2.2);
+                    setVal(1, 1.0);
+                    setVal(2, 2.3);
+                    break;
+                case 'R4s': // Reject: Range > 4SD (e.g., +2 and -2)
+                    setVal(0, 2.2);
+                    setVal(1, -2.2); // Diff is 4.4SD
+                    break;
+                case '41s': // Reject: 4 consecutive > 1SD same side
+                    setVal(0, 1.2); setVal(1, 1.5); setVal(2, 1.3); setVal(3, 1.4);
+                    break;
+                case '31s': // Reject: 3 consecutive > 1SD same side
+                    setVal(0, 1.2); setVal(1, 1.5); setVal(2, 1.3);
+                    break;
+                case '6x':
+                    for (let i = 0; i < 6; i++) setVal(i, 0.5 + Math.random() * 0.5);
+                    break;
+                case '8x':
+                    for (let i = 0; i < 8; i++) setVal(i, 0.5 + Math.random() * 0.5);
+                    break;
+                case '9x':
+                    for (let i = 0; i < 9; i++) setVal(i, 0.5 + Math.random() * 0.5);
+                    break;
+                case '10x':
+                    for (let i = 0; i < 10; i++) setVal(i, 0.5 + Math.random() * 0.5);
+                    break;
+                case '12x':
+                    for (let i = 0; i < 12; i++) setVal(i, 0.5 + Math.random() * 0.5);
+                    break;
+                case 'trend': // 7T
+                    for (let i = 0; i < 7; i++) setVal(i, -1.0 + (i * 0.5)); // Progressive trend
+                    break;
+            }
+
+            // Apply to inputs and state
+            newData.forEach((val, idx) => {
+                if (idx < TotalPoints) {
+                    qcData.values[idx] = val;
+                    document.getElementById(`val_${idx + 1}`).value = val;
+                }
+            });
+
+            updateDashboard();
+        }
+
+        function updateDashboard() {
+            // Update settings from inputs
+            qcData.targetMean = parseFloat(document.getElementById('targetMean').value) || 0;
+            qcData.targetSD = parseFloat(document.getElementById('targetSD').value) || 1;
+            qcData.tea = parseFloat(document.getElementById('teaValue').value) || 0;
+
+            updateCalculations();
+            updateChart();
+            checkWestgardRules();
+        }
+
+        function checkWestgardRules() {
+            const points = qcData.values.filter(v => v !== null && !isNaN(v));
+            if (points.length < 1) {
+                document.getElementById('westgardStatus').innerHTML = '<span class="text-muted">No data to analyze.</span>';
+                return;
+            }
+
+            const mean = qcData.targetMean;
+            const sd = qcData.targetSD;
+            const zScores = points.map(val => (val - mean) / sd);
+            const n = zScores.length;
+
+            let violations = [];
+
+            // Helper to format output
+            const addViolation = (rule, type, description) => {
+                violations.push(`
+                    <div class="violation-alert">
+                        <div class="violation-title">${rule} Violation</div>
+                        <small><strong>Type:</strong> ${type}</small><br>
+                        <small>${description}</small>
+                    </div>
+                `);
+            };
+
+            // 1-3s: Any point > 3SD or < -3SD
+            if (Math.abs(zScores[n - 1]) > 3) {
+                addViolation("1-3s", "Random Error", "A single point exceeds 3 SD limits. The run is rejected.");
+            }
+
+            // 1-2s: Warning (Any point > 2SD)
+            // Note: usually we only check the last point for "Triggering" Westgard logic
+            else if (Math.abs(zScores[n - 1]) > 2) {
+                // If 1-3s is not present, this is a warning, BUT we must check other rules
+                let isRejected = false;
+
+                // 2-2s: Two consecutive points > 2SD on SAME side
+                if (n >= 2) {
+                    const z1 = zScores[n - 1];
+                    const z2 = zScores[n - 2];
+                    if (Math.abs(z1) > 2 && Math.abs(z2) > 2 && Math.sign(z1) === Math.sign(z2)) {
+                        addViolation("2-2s", "Systematic Error", "Two consecutive control measurements exceed +2 SD or -2 SD limits.");
+                        isRejected = true;
+                    }
+                }
+
+                // 2of3-2s: Two of three consecutive points > 2SD on SAME side
+                if (n >= 3) {
+                    const last3 = zScores.slice(n - 3, n);
+                    const countPos = last3.filter(z => z > 2).length;
+                    const countNeg = last3.filter(z => z < -2).length;
+                    if (countPos >= 2 || countNeg >= 2) {
+                        addViolation("2of3-2s", "Systematic Error", "Two out of three consecutive measurements exceed the same 2 SD limit.");
+                        isRejected = true;
+                    }
+                }
+
+                // R-4s: Range > 4SD
+                if (n >= 2) {
+                    const z1 = zScores[n - 1];
+                    const z2 = zScores[n - 2];
+                    if (Math.abs(z1 - z2) > 4) {
+                        addViolation("R-4s", "Random Error", "The difference between two consecutive controls exceeds 4 SD.");
+                        isRejected = true;
+                    }
+                }
+
+                // 4-1s: Four consecutive > 1SD same side
+                if (n >= 4) {
+                    const subset = zScores.slice(n - 4, n);
+                    if (subset.every(z => z > 1) || subset.every(z => z < -1)) {
+                        addViolation("4-1s", "Systematic Error", "Four consecutive measurements exceed the same 1 SD limit.");
+                        isRejected = true;
+                    }
+                }
+
+                // 3-1s: Three consecutive > 1SD same side
+                if (n >= 3) {
+                    const subset = zScores.slice(n - 3, n);
+                    if (subset.every(z => z > 1) || subset.every(z => z < -1)) {
+                        addViolation("3-1s", "Systematic Error", "Three consecutive measurements exceed the same 1 SD limit.");
+                        isRejected = true;
+                    }
+                }
+
+                if (!isRejected) {
+                    addViolation("1-2s Warning", "Warning", "A single point exceeds 2 SD. This is a warning to check other rules (multirule). If no other rules are broken, run can be accepted.");
+                }
+            }
+
+            // Check History/Pattern rules (Nx, Trend)
+            // These can happen even without a >2SD trigger in the *last* point, 
+            // though usually they are checked when a warning occurs. 
+            // For learning purposes, we always check them to show the student if they exist.
+
+            // Helper for Nx rules
+            const checkNx = (count, name) => {
+                if (n >= count) {
+                    const subset = zScores.slice(n - count, n);
+                    // Check if all positive or all negative
+                    const allPos = subset.every(z => z > 0);
+                    const allNeg = subset.every(z => z < 0);
+                    if (allPos || allNeg) {
+                        addViolation(name, "Systematic Error", `${count} consecutive control measurements fall on one side of the mean.`);
+                    }
+                }
+            };
+
+            checkNx(6, "6x");
+            checkNx(8, "8x");
+            checkNx(9, "9x");
+            checkNx(10, "10x");
+            checkNx(12, "12x");
+
+            // 7T Trend
+            if (n >= 7) {
+                const subset = zScores.slice(n - 7, n);
+                let increasing = true, decreasing = true;
+                // strict inequality for trend
+                for (let i = 1; i < 7; i++) {
+                    if (subset[i] <= subset[i - 1]) increasing = false;
+                    if (subset[i] >= subset[i - 1]) decreasing = false;
+                }
+                if (increasing || decreasing) {
+                    addViolation("7T", "Systematic Error", "Seven consecutive measurements show a trend (increasing or decreasing).");
+                }
+            }
+
+            const statusContainer = document.getElementById('westgardStatus');
+            if (violations.length > 0) {
+                statusContainer.innerHTML = violations.join('');
+            } else {
+                statusContainer.innerHTML = '<div class="text-success small fw-bold"><i class="bi bi-check-circle-fill me-1"></i>Run Accepted (In Control)</div>';
+            }
+        }
+
+        // --- Quiz Logic ---
+
+        function startQuiz() {
+            // Reset UI
+            quizState.active = true;
+            document.getElementById('quizStartArea').classList.add('d-none');
+            document.getElementById('quizActiveArea').classList.remove('d-none');
+            document.getElementById('quizFeedback').innerHTML = '';
+
+            // Blur the analysis panel to hide answers
+            const analysisCard = document.getElementById('westgardCard');
+            analysisCard.style.filter = "blur(5px)";
+            analysisCard.style.pointerEvents = "none";
+
+            // Pick random scenario
+            const scenarios = [
+                { type: 'normal', ans: 'accept', rule: 'Normal' },
+                { type: '12s', ans: 'accept', rule: '1-2s Warning (Acceptable)' }, // 1-2s is technically a warning, so usually accept if no others
+                { type: '13s', ans: 'random', rule: '1-3s (Random)' },
+                { type: 'R4s', ans: 'random', rule: 'R-4s (Random)' },
+                { type: '22s', ans: 'systematic', rule: '2-2s (Systematic)' },
+                { type: '41s', ans: 'systematic', rule: '4-1s (Systematic)' },
+                { type: '10x', ans: 'systematic', rule: '10x (Systematic)' },
+                { type: 'trend', ans: 'systematic', rule: 'Trend (Systematic)' },
+                { type: '2of32s', ans: 'systematic', rule: '2of3-2s (Systematic)' },
+                { type: '31s', ans: 'systematic', rule: '3-1s (Systematic)' },
+                { type: '6x', ans: 'systematic', rule: '6x (Systematic)' },
+                { type: '8x', ans: 'systematic', rule: '8x (Systematic)' },
+                { type: '9x', ans: 'systematic', rule: '9x (Systematic)' },
+                { type: '12x', ans: 'systematic', rule: '12x (Systematic)' }
+            ];
+
+            const pick = scenarios[Math.floor(Math.random() * scenarios.length)];
+
+            // Set state
+            quizState.correctType = pick.ans;
+            quizState.correctRule = pick.rule;
+
+            // Load data
+            loadDemoData(pick.type);
+        }
+
+        function submitAnswer(userChoice) {
+            if (!quizState.active) return;
+
+            quizState.total++;
+            let isCorrect = false;
+
+            // Logic: 1-2s is a warning, so "Accept" is the strictly correct action for *rejection* logic, 
+            // but in some workflows it's a "Warning". We'll be lenient or strict?
+            // Let's stick to: Normal/Warning -> Accept, Random -> Random, Systematic -> Systematic.
+
+            if (userChoice === quizState.correctType) {
+                isCorrect = true;
+                quizState.score++;
+            }
+
+            // Update Scoreboard
+            document.getElementById('scoreBoard').innerText = `Score: ${quizState.score} / ${quizState.total}`;
+
+            // Reveal Analysis
+            const analysisCard = document.getElementById('westgardCard');
+            analysisCard.style.filter = "none";
+            analysisCard.style.pointerEvents = "all";
+
+            // Feedback
+            const feedbackEl = document.getElementById('quizFeedback');
+            if (isCorrect) {
+                feedbackEl.innerHTML = `<div class="text-success"><i class="bi bi-check-circle-fill"></i> Correct! <br>It was ${quizState.correctRule}.</div>`;
+            } else {
+                let correctText = quizState.correctType.charAt(0).toUpperCase() + quizState.correctType.slice(1);
+                feedbackEl.innerHTML = `<div class="text-danger"><i class="bi bi-x-circle-fill"></i> Incorrect. <br>It was ${quizState.correctRule} (${correctText}).</div>`;
+            }
+
+            // Reset buttons
+            document.getElementById('quizStartArea').classList.remove('d-none');
+            document.getElementById('quizActiveArea').classList.add('d-none');
+            document.querySelector('#quizStartArea button').innerText = "Next Mystery Case";
+            quizState.active = false;
+        }
+
+        function updateCalculations() {
+            // Get valid points
+            const points = qcData.values.filter(v => v !== null && !isNaN(v));
+            const n = points.length;
+
+            const stepMean = document.getElementById('stepMean');
+            const stepSD = document.getElementById('stepSD');
+            const stepCV = document.getElementById('stepCV');
+            const stepBias = document.getElementById('stepBias');
+            const stepSigma = document.getElementById('stepSigma');
+
+            if (n === 0) {
+                [stepMean, stepSD, stepCV, stepBias, stepSigma].forEach(el => el.innerHTML = "<em>Waiting for data...</em>");
+                return;
+            }
+
+            // 1. Mean
+            const sum = points.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+
+            // Format summation for display (truncate if too long)
+            let sumStr = points.slice(0, 5).join(" + ");
+            if (points.length > 5) sumStr += " + ...";
+
+            stepMean.innerHTML = `
+                $$ \\bar{x} = \\frac{${sum.toFixed(1)}}{${n}} = \\mathbf{${mean.toFixed(2)}} $$
+            `;
+
+            // 2. SD
+            // Sum of squared diffs
+            let sumSqDiff = points.reduce((acc, val) => acc + Math.pow(val - mean, 2), 0);
+            let variance = n > 1 ? sumSqDiff / (n - 1) : 0;
+            let sd = Math.sqrt(variance);
+
+            let diffStr = points.slice(0, 3).map(x => `(${x} - ${mean.toFixed(1)})^2`).join(" + ");
+            if (points.length > 3) diffStr += " + ...";
+
+            stepSD.innerHTML = `
+                $$ s = \\sqrt{\\frac{${sumSqDiff.toFixed(2)}}{${Math.max(1, n - 1)}}} = \\mathbf{${sd.toFixed(2)}} $$
+            `;
+
+            // 3. CV
+            let cv = mean !== 0 ? (sd / mean) * 100 : 0;
+            stepCV.innerHTML = `
+                $$ CV = \\frac{${sd.toFixed(2)}}{${mean.toFixed(2)}} \\times 100 = \\mathbf{${cv.toFixed(2)}\\%} $$
+            `;
+
+            // 4. Bias
+            let targetMean = qcData.targetMean;
+            let bias = targetMean !== 0 ? ((mean - targetMean) / targetMean) * 100 : 0;
+
+            stepBias.innerHTML = `
+                $$ Bias = \\frac{${mean.toFixed(2)} - ${targetMean}}{${targetMean}} \\times 100 = \\mathbf{${bias.toFixed(2)}\\%} $$
+            `;
+
+            // 5. Sigma
+            let tea = qcData.tea;
+            let sigma = cv !== 0 ? (tea - Math.abs(bias)) / cv : 0;
+
+            stepSigma.innerHTML = `
+                $$ \\sigma = \\frac{${tea} - |${bias.toFixed(2)}|}{${cv.toFixed(2)}} = \\mathbf{${sigma.toFixed(2)}} $$
+            `;
+
+            let verdict = "";
+            let color = "text-muted";
+            if (sigma >= 6) { verdict = "World Class"; color = "text-success"; }
+            else if (sigma >= 5) { verdict = "Excellent"; color = "text-success"; }
+            else if (sigma >= 4) { verdict = "Good"; color = "text-info"; }
+            else if (sigma >= 3) { verdict = "Marginal"; color = "text-warning"; }
+            else { verdict = "Poor / Unacceptable"; color = "text-danger"; }
+
+            document.getElementById('sigmaVerdict').innerHTML = `<strong class="${color}">Verdict: ${verdict}</strong>`;
+
+            // Retrigger MathJax
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        function updateChart() {
+            const ctx = document.getElementById('qcChart').getContext('2d');
+            const dataPoints = qcData.values.map((val, idx) => ({ x: idx + 1, y: val })).filter(p => p.y !== null);
+
+            const mean = qcData.targetMean;
+            const sd = qcData.targetSD;
+
+            // Annotations for Reference Lines
+            const annotations = {
+                meanLine: {
+                    type: 'line',
+                    yMin: mean,
+                    yMax: mean,
+                    borderColor: 'green',
+                    borderWidth: 2,
+                    label: { content: 'Mean', display: true, position: 'end' }
+                },
+                sd1: { type: 'line', yMin: mean + sd, yMax: mean + sd, borderColor: 'orange', borderDash: [5, 5], borderWidth: 1 },
+                sd1n: { type: 'line', yMin: mean - sd, yMax: mean - sd, borderColor: 'orange', borderDash: [5, 5], borderWidth: 1 },
+                sd2: { type: 'line', yMin: mean + 2 * sd, yMax: mean + 2 * sd, borderColor: 'red', borderWidth: 1 },
+                sd2n: { type: 'line', yMin: mean - 2 * sd, yMax: mean - 2 * sd, borderColor: 'red', borderWidth: 1 },
+                sd3: { type: 'line', yMin: mean + 3 * sd, yMax: mean + 3 * sd, borderColor: 'black', borderDash: [2, 2], borderWidth: 1 },
+                sd3n: { type: 'line', yMin: mean - 3 * sd, yMax: mean - 3 * sd, borderColor: 'black', borderDash: [2, 2], borderWidth: 1 }
+            };
+
+            if (myChart) {
+                myChart.destroy();
+            }
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    datasets: [{
+                        label: 'QC Values',
+                        data: dataPoints,
+                        borderColor: '#4361ee',
+                        backgroundColor: '#4361ee',
+                        pointRadius: 4,
+                        borderWidth: 2,
+                        tension: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            type: 'linear',
+                            min: 1,
+                            max: TotalPoints,
+                            title: { display: true, text: 'Day' }
+                        },
+                        y: {
+                            title: { display: true, text: 'Result' },
+                            // Dynamic scale recommended, but we can fix it slightly around the target
+                            suggestedMin: mean - 4 * sd,
+                            suggestedMax: mean + 4 * sd
+                        }
+                    },
+                    plugins: {
+                        annotation: {
+                            annotations: annotations
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function (context) {
+                                    const val = context.parsed.y;
+                                    const z = (val - mean) / sd;
+                                    return `Val: ${val} (${z.toFixed(2)} SD)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+</body>
+
+</html>
+```

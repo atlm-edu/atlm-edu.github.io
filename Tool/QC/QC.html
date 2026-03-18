@@ -1,0 +1,1400 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Professional QC Dashboard | Medical Laboratory Quality Control</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <!-- PDF Export -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        :root {
+            --primary-color: #0d6efd;
+            --secondary-color: #6c757d;
+            --success-color: #198754;
+            --warning-color: #ffc107;
+            --danger-color: #dc3545;
+            --sidebar-width: 320px;
+            --header-height: 60px;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f8f9fa;
+            font-size: 0.875rem;
+        }
+
+        /* Layout */
+        .wrapper {
+            display: flex;
+            width: 100%;
+            align-items: stretch;
+        }
+
+        #sidebar {
+            min-width: var(--sidebar-width);
+            max-width: var(--sidebar-width);
+            background: #fff;
+            color: #333;
+            transition: all 0.3s;
+            box-shadow: 2px 0 5px rgba(0, 0, 0, 0.05);
+            height: 100vh;
+            overflow-y: auto;
+            position: fixed;
+            z-index: 1000;
+        }
+
+        #content {
+            width: calc(100% - var(--sidebar-width));
+            margin-left: var(--sidebar-width);
+            min-height: 100vh;
+            transition: all 0.3s;
+        }
+
+        /* Professional Header */
+        .app-header {
+            background: #fff;
+            height: var(--header-height);
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 1.5rem;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .brand-logo {
+            font-weight: 700;
+            font-size: 1.25rem;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Controls */
+        .level-selector .btn {
+            font-weight: 600;
+        }
+
+        .level-selector .btn-check:checked+.btn {
+            background-color: var(--primary-color);
+            color: white;
+            border-color: var(--primary-color);
+        }
+
+        /* Forms & Inputs */
+        .form-label {
+            font-weight: 500;
+            margin-bottom: 0.25rem;
+            font-size: 0.8rem;
+            color: #555;
+        }
+
+        .form-control-sm {
+            border-radius: 4px;
+            border-color: #dee2e6;
+        }
+
+        .form-control:focus {
+            box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.15);
+        }
+
+        /* Cards */
+        .card {
+            border: none;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 1.5rem;
+            border-radius: 8px;
+        }
+
+        .card-header {
+            background-color: transparent;
+            border-bottom: 1px solid #f0f0f0;
+            padding: 1rem 1.25rem;
+            font-weight: 600;
+        }
+
+        /* Data Entry Grid */
+        .data-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+        }
+
+        .data-grid input {
+            text-align: center;
+            font-family: monospace;
+        }
+
+        /* Stat Boxes */
+        .stat-box {
+            padding: 1rem;
+            border-radius: 6px;
+            background: #f8f9fa;
+            border: 1px solid #e9ecef;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #6c757d;
+        }
+
+        /* Chart */
+        .chart-container-wrapper {
+            position: relative;
+            height: 500px;
+            width: 100%;
+        }
+
+        /* Print Styles */
+        @media print {
+
+            #sidebar,
+            .no-print {
+                display: none !important;
+            }
+
+            #content {
+                margin-left: 0;
+                width: 100%;
+            }
+
+            .wrapper {
+                display: block;
+            }
+
+            .card {
+                break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
+
+            body {
+                background: #fff;
+            }
+        }
+
+        @media (max-width: 768px) {
+            #sidebar {
+                margin-left: calc(var(--sidebar-width) * -1);
+            }
+
+            #sidebar.active {
+                margin-left: 0;
+            }
+
+            #content {
+                width: 100%;
+                margin-left: 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="wrapper">
+        <!-- Sidebar / Control Panel -->
+        <nav id="sidebar" class="bg-white border-end">
+            <div class="sidebar-header p-3 border-bottom">
+                <h5 class="m-0 fw-bold text-primary"><i class="bi bi-gear-wide-connected me-2"></i>QC Configuration</h5>
+            </div>
+
+            <div class="p-3">
+
+                <!-- Multi-Level Selector -->
+                <h6 class="text-uppercase text-muted mb-2" style="font-size: 0.75rem;">Control Level</h6>
+                <div class="level-selector btn-group w-100 mb-3" role="group">
+                    <input type="radio" class="btn-check" name="levelSelect" id="lvl1" autocomplete="off" checked
+                        onclick="switchLevel('L1')">
+                    <label class="btn btn-outline-secondary btn-sm" for="lvl1">Level 1</label>
+
+                    <input type="radio" class="btn-check" name="levelSelect" id="lvl2" autocomplete="off"
+                        onclick="switchLevel('L2')">
+                    <label class="btn btn-outline-secondary btn-sm" for="lvl2">Level 2</label>
+
+                    <input type="radio" class="btn-check" name="levelSelect" id="lvl3" autocomplete="off"
+                        onclick="switchLevel('L3')">
+                    <label class="btn btn-outline-secondary btn-sm" for="lvl3">Level 3</label>
+                </div>
+
+                <form id="qcForm">
+                    <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Laboratory Info</h6>
+                    <div class="mb-2">
+                        <label class="form-label">Institution Name</label>
+                        <input type="text" class="form-control form-control-sm" id="institutionName"
+                            placeholder="e.g. Central City Hospital">
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label">Department / Unit</label>
+                        <input type="text" class="form-control form-control-sm" id="labUnit"
+                            placeholder="e.g. Clinical Chemistry">
+                    </div>
+
+                    <hr class="my-3">
+
+                    <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Test Details</h6>
+                    <div class="mb-2">
+                        <label class="form-label">Test Name</label>
+                        <input type="text" class="form-control form-control-sm" id="testName"
+                            placeholder="e.g. Glucose">
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Instrument</label>
+                            <input type="text" class="form-control form-control-sm" id="instrumentName"
+                                placeholder="Instrument ID">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Analyst</label>
+                            <input type="text" class="form-control form-control-sm" id="analystName">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Control Lot</label>
+                            <input type="text" class="form-control form-control-sm" id="controlLot">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Reagent Lot</label>
+                            <input type="text" class="form-control form-control-sm" id="reagentLot">
+                        </div>
+                    </div>
+
+                    <hr class="my-3">
+
+                    <h6 class="text-uppercase text-muted mb-3" style="font-size: 0.75rem;">Control Parameters (<span
+                            id="levelLabel">L1</span>)</h6>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6">
+                            <label class="form-label">Target Mean</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="targetMean">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Target SD</label>
+                            <input type="number" step="0.01" class="form-control form-control-sm" id="targetSD">
+                        </div>
+                    </div>
+                    <div class="row g-2 mb-3">
+                        <div class="col-6">
+                            <label class="form-label">Units</label>
+                            <input type="text" class="form-control form-control-sm" id="unitMeasure"
+                                placeholder="mg/dL">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">TEa (%)</label>
+                            <input type="number" step="0.1" class="form-control form-control-sm" id="teaValue"
+                                placeholder="Total Error">
+                        </div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="button" class="btn btn-primary btn-sm" onclick="updateDashboard()">
+                            <i class="bi bi-arrow-clockwise me-1"></i> Update Dashboard
+                        </button>
+
+                        <div class="btn-group">
+                            <button type="button" class="btn btn-outline-secondary btn-sm dropdown-toggle"
+                                data-bs-toggle="dropdown" aria-expanded="false">
+                                <i class="bi bi-play-circle me-1"></i> Load Demo
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li>
+                                    <h6 class="dropdown-header">Single Level (Current)</h6>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('normal')">Normal Data</a>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('12s')">1-2s Warning</a>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('13s')">1-3s Violation</a>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('22s')">2-2s Systematic</a>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('R4s')">R-4s Random</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('41s')">4-1s Systematic</a>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('trend')">7T Trend</a></li>
+                                <li>
+                                    <hr class="dropdown-divider">
+                                </li>
+                                <li>
+                                    <h6 class="dropdown-header">Multi-Level Scenarios (All Levels)</h6>
+                                </li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('multi-mixed')">Mixed
+                                        (L1:OK, L2:1-3s, L3:Trend)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('multi-l2-err')">L2 Only
+                                        Error (L1, L3: OK)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('multi-l1l2-err')">L1 & L2
+                                        Error (L3: OK)</a></li>
+                                <li><a class="dropdown-item" href="#" onclick="loadDemoData('multi-critical')">Critical
+                                        (All Levels Error)</a></li>
+                            </ul>
+                        </div>
+                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="clearData()">
+                            <i class="bi bi-eraser me-1"></i> Clear Level Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <div class="p-3 border-top mt-auto bg-light">
+                <small class="text-muted d-block mb-2">Data Management</small>
+                <div class="row g-2 mb-2">
+                    <div class="col-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100" onclick="exportJSON()">
+                            <i class="bi bi-download me-1"></i> Save
+                        </button>
+                    </div>
+                    <div class="col-6">
+                        <button class="btn btn-outline-secondary btn-sm w-100"
+                            onclick="document.getElementById('importFile').click()">
+                            <i class="bi bi-upload me-1"></i> Load
+                        </button>
+                        <input type="file" id="importFile" accept=".json" style="display:none"
+                            onchange="importJSON(this)">
+                    </div>
+                </div>
+                <button class="btn btn-outline-dark btn-sm w-100" onclick="exportReport()">
+                    <i class="bi bi-file-earmark-pdf me-1"></i> Generate Report
+                </button>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <div id="content">
+            <!-- Header -->
+            <header class="app-header">
+                <div class="brand-logo">
+                    <i class="bi bi-activity"></i> QC<span class="fw-light text-secondary">Pro</span>
+                </div>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="text-end d-none d-md-block">
+                        <div class="fw-bold" id="headerLabName">Medical Laboratory</div>
+                        <div class="small text-muted" id="headerDate">--/--/----</div>
+                    </div>
+                    <div class="vr mx-2"></div>
+                    <button class="btn btn-sm btn-light d-md-none" onclick="toggleSidebar()"><i
+                            class="bi bi-list"></i></button>
+                </div>
+            </header>
+
+            <!-- Dashboard Content -->
+            <div class="container-fluid p-4">
+
+                <div class="alert alert-info py-2" id="levelInfoBanner">
+                    <i class="bi bi-info-circle-fill me-2"></i> Viewing Data for <strong>Level 1</strong>
+                </div>
+
+                <!-- Statistics Row -->
+                <div class="row g-3 mb-4">
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value" id="dispMean">-</div>
+                            <div class="stat-label">Calculated Mean</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value" id="dispSD">-</div>
+                            <div class="stat-label">Calculated SD</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value" id="dispCV">-</div>
+                            <div class="stat-label">CV %</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value text-secondary" id="dispBias">-</div>
+                            <div class="stat-label">Bias %</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value text-success" id="dispSigma">-</div>
+                            <div class="stat-label">Sigma Metric</div>
+                        </div>
+                    </div>
+                    <div class="col-md-2 col-6">
+                        <div class="stat-box">
+                            <div class="stat-value text-muted" id="dispN">0</div>
+                            <div class="stat-label">Data Points</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <!-- Left Column: Data Entry -->
+                    <div class="col-xl-3 col-lg-4">
+                        <div class="card h-100">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>Data Entry</span>
+                                <button class="btn btn-xs btn-link text-decoration-none" onclick="clearData()">Clear
+                                    Level</button>
+                            </div>
+                            <div class="card-body">
+                                <form id="dataEntryForm">
+                                    <div class="data-grid" id="dataGrid">
+                                        <!-- Javascript will populate 31 inputs here for daily QC -->
+                                    </div>
+                                </form>
+                                <div class="mt-3">
+                                    <small class="text-muted d-block mb-1">Quick Input:</small>
+                                    <div class="input-group input-group-sm">
+                                        <input type="number" class="form-control" id="singleValueInput"
+                                            placeholder="Enter value">
+                                        <button class="btn btn-outline-primary" type="button"
+                                            onclick="addSingleValue()">Add</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right Column: Chart -->
+                    <div class="col-xl-9 col-lg-8">
+                        <div class="card mb-4" id="chartCard">
+                            <div class="card-header d-flex justify-content-between align-items-center">
+                                <span>Levey-Jennings Control Chart</span>
+                                <div>
+                                    <span class="badge bg-light text-dark border me-2" id="violationBadge"
+                                        style="display:none">No Violations</span>
+                                </div>
+                            </div>
+                            <div class="card-body">
+                                <div class="chart-container-wrapper">
+                                    <canvas id="qcChart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Violations Log -->
+                        <div class="card" id="violationCard" style="display:none">
+                            <div class="card-header text-danger bg-danger-subtle">
+                                <i class="bi bi-exclamation-triangle-fill me-2"></i>QC Rule Violations Detected
+                            </div>
+                            <div class="card-body">
+                                <div id="violationLog"></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal fade" id="confirmModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-bottom-0">
+                    <h5 class="modal-title" id="confirmTitle">Confirm Action</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body py-4" id="confirmMessage">
+                    Are you sure you want to proceed?
+                </div>
+                <div class="modal-footer border-top-0">
+                    <button type="button" class="btn btn-light btn-sm px-3" data-bs-dismiss="modal">Cancel</button>
+                    <button type="button" class="btn btn-primary btn-sm px-3" id="confirmBtn">Confirm</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Constants
+        const TotalPoints = 31;
+        let myChart = null;
+
+        // State Management
+        const defaultLevelState = {
+            values: new Array(TotalPoints).fill(''),
+            comments: {},
+            targetMean: '',
+            targetSD: '',
+            controlLot: ''
+        };
+
+        // Global State
+        let qcState = {
+            meta: {
+                institution: '',
+                unit: '',
+                test: '',
+                instrument: '',
+                analyst: '',
+                reagentLot: '',
+                unitMeasure: '',
+                tea: ''
+            },
+            currentLevel: 'L1',
+            L1: JSON.parse(JSON.stringify(defaultLevelState)),
+            L2: JSON.parse(JSON.stringify(defaultLevelState)),
+            L3: JSON.parse(JSON.stringify(defaultLevelState))
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initDataGrid();
+
+            // Listeners for global inputs that affect state
+            ['institutionName', 'labUnit', 'testName', 'instrumentName', 'analystName', 'reagentLot', 'unitMeasure', 'teaValue'].forEach(id => {
+                document.getElementById(id).addEventListener('change', saveCurrentState);
+            });
+
+            ['targetMean', 'targetSD', 'controlLot'].forEach(id => {
+                document.getElementById(id).addEventListener('change', saveCurrentState);
+            });
+
+            document.getElementById('headerDate').textContent = new Date().toLocaleDateString();
+
+            if (loadFromLocal()) {
+                // Loaded successfully
+            } else {
+                updateDashboard();
+            }
+        });
+
+        function initDataGrid() {
+            const grid = document.getElementById('dataGrid');
+            grid.innerHTML = '';
+            for (let i = 1; i <= TotalPoints; i++) {
+                const wrapper = document.createElement('div');
+                wrapper.style.position = 'relative';
+
+                const input = document.createElement('input');
+                input.type = 'number';
+                input.step = '0.01';
+                input.className = 'form-control form-control-sm p-1';
+                input.placeholder = i;
+                input.id = `val_${i}`;
+                input.style.position = 'relative';
+                input.style.zIndex = '1';
+                input.style.backgroundColor = 'transparent';
+
+                input.addEventListener('change', () => {
+                    saveCurrentState();
+                    updateDashboard();
+                });
+
+                input.addEventListener('dblclick', () => {
+                    editComment(i);
+                });
+
+                wrapper.appendChild(input);
+                grid.appendChild(wrapper);
+            }
+        }
+
+        function editComment(index) {
+            const currentComment = qcState[qcState.currentLevel].comments[index] || '';
+            const note = prompt(`Add note for Day ${index}:`, currentComment);
+
+            if (note !== null) {
+                if (note.trim() === '') {
+                    delete qcState[qcState.currentLevel].comments[index];
+                } else {
+                    qcState[qcState.currentLevel].comments[index] = note.trim();
+                }
+                saveCurrentState();
+                updateDashboard();
+            }
+        }
+
+        // --- Persistence Functions ---
+
+        function saveToLocal() {
+            try {
+                localStorage.setItem('qcProData', JSON.stringify(qcState));
+            } catch (e) {
+                console.error("Save failed", e);
+            }
+        }
+
+        function loadFromLocal() {
+            try {
+                const saved = localStorage.getItem('qcProData');
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    qcState = { ...qcState, ...parsed };
+
+                    // Restore Meta Fields
+                    document.getElementById('institutionName').value = qcState.meta.institution || '';
+                    document.getElementById('labUnit').value = qcState.meta.unit || '';
+                    document.getElementById('testName').value = qcState.meta.test || '';
+                    document.getElementById('instrumentName').value = qcState.meta.instrument || '';
+                    document.getElementById('analystName').value = qcState.meta.analyst || '';
+                    document.getElementById('reagentLot').value = qcState.meta.reagentLot || '';
+                    document.getElementById('unitMeasure').value = qcState.meta.unitMeasure || '';
+                    document.getElementById('teaValue').value = qcState.meta.tea || '';
+
+                    // Restore Level Pointer
+                    const rBtn = document.getElementById(qcState.currentLevel.toLowerCase().replace('l', 'lvl'));
+                    if (rBtn) rBtn.checked = true;
+
+                    switchLevel(qcState.currentLevel, false);
+                    return true;
+                }
+            } catch (e) {
+                console.error("Load failed", e);
+            }
+            return false;
+        }
+
+        function exportJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(qcState, null, 2));
+            const downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", "QC_Project_Data.json");
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function importJSON(input) {
+            const file = input.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (!imported.L1 || !imported.L2 || !imported.meta) throw new Error("Invalid QC Data File");
+
+                    qcState = imported;
+                    saveToLocal();
+                    location.reload();
+                } catch (err) {
+                    alert("Error importing file: " + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // --- State Management ---
+
+        function saveCurrentState() {
+            const lvl = qcState.currentLevel;
+
+            // Save Meta
+            qcState.meta.institution = document.getElementById('institutionName').value;
+            qcState.meta.unit = document.getElementById('labUnit').value;
+            qcState.meta.test = document.getElementById('testName').value;
+            qcState.meta.instrument = document.getElementById('instrumentName').value;
+            qcState.meta.analyst = document.getElementById('analystName').value;
+            qcState.meta.reagentLot = document.getElementById('reagentLot').value;
+            qcState.meta.unitMeasure = document.getElementById('unitMeasure').value;
+            qcState.meta.tea = document.getElementById('teaValue').value;
+
+            // Save form inputs for level
+            qcState[lvl].targetMean = document.getElementById('targetMean').value;
+            qcState[lvl].targetSD = document.getElementById('targetSD').value;
+            qcState[lvl].controlLot = document.getElementById('controlLot').value;
+
+            // Save values
+            for (let i = 1; i <= TotalPoints; i++) {
+                qcState[lvl].values[i - 1] = document.getElementById(`val_${i}`).value;
+            }
+
+            saveToLocal();
+        }
+
+        function switchLevel(level, saveFirst = true) {
+            if (saveFirst) saveCurrentState();
+
+            qcState.currentLevel = level;
+
+            const labelMap = { 'L1': 'Level 1', 'L2': 'Level 2', 'L3': 'Level 3' };
+            document.getElementById('levelLabel').textContent = level;
+            document.getElementById('levelInfoBanner').innerHTML = `<i class="bi bi-info-circle-fill me-2"></i> Viewing Data for <strong>${labelMap[level]}</strong>`;
+
+            document.getElementById('targetMean').value = qcState[level].targetMean;
+            document.getElementById('targetSD').value = qcState[level].targetSD;
+            document.getElementById('controlLot').value = qcState[level].controlLot;
+
+            // Update inputs
+            for (let i = 1; i <= TotalPoints; i++) {
+                const input = document.getElementById(`val_${i}`);
+                input.value = qcState[level].values[i - 1];
+
+                // Reset styles initially
+                input.className = 'form-control form-control-sm p-1';
+                input.style.borderColor = '#dee2e6';
+                input.title = '';
+
+                // Apply comment styles
+                const hasComment = !!(qcState[level].comments && qcState[level].comments[i]);
+                if (hasComment) {
+                    input.style.borderColor = '#0d6efd';
+                    input.style.backgroundColor = '#f0f8ff';
+                    input.title = qcState[level].comments[i];
+                } else {
+                    input.style.backgroundColor = 'transparent';
+                }
+            }
+
+            updateDashboard();
+        }
+
+        // --- Core Functions ---
+
+        function getDataPoints(level = qcState.currentLevel) {
+            const points = [];
+
+            // Only use DOM inputs if we are getting points for the currently active level
+            // Otherwise use state
+            if (level === qcState.currentLevel) {
+                for (let i = 1; i <= TotalPoints; i++) {
+                    const val = document.getElementById(`val_${i}`).value;
+                    if (val !== '' && !isNaN(val)) {
+                        points.push({
+                            x: i,
+                            y: parseFloat(val),
+                            comment: (qcState[level].comments || {})[i]
+                        });
+                    }
+                }
+            } else {
+                qcState[level].values.forEach((val, idx) => {
+                    if (val !== '' && !isNaN(val)) {
+                        points.push({
+                            x: idx + 1,
+                            y: parseFloat(val),
+                            comment: (qcState[level].comments || {})[idx + 1]
+                        });
+                    }
+                });
+            }
+
+            return points;
+        }
+
+        function addSingleValue() {
+            const val = document.getElementById('singleValueInput').value;
+            if (!val) return;
+
+            for (let i = 1; i <= TotalPoints; i++) {
+                const input = document.getElementById(`val_${i}`);
+                if (input.value === '') {
+                    input.value = val;
+                    document.getElementById('singleValueInput').value = '';
+                    saveCurrentState();
+                    updateDashboard();
+                    break;
+                }
+            }
+        }
+
+        function clearData() {
+            showConfirm("Clear Level", `Clear all data points for ${qcState.currentLevel}?`, () => {
+                for (let i = 1; i <= TotalPoints; i++) {
+                    document.getElementById(`val_${i}`).value = '';
+                }
+                if (!qcState[qcState.currentLevel].comments) qcState[qcState.currentLevel].comments = {};
+                qcState[qcState.currentLevel].comments = {};
+
+                saveCurrentState();
+                switchLevel(qcState.currentLevel, false);
+            });
+        }
+
+        function resetAllLevels() {
+            showConfirm("Reset All Data", "Are you sure you want to RESET ALL DATA across all levels? This cannot be undone.", () => {
+                qcState.L1 = JSON.parse(JSON.stringify(defaultLevelState));
+                qcState.L2 = JSON.parse(JSON.stringify(defaultLevelState));
+                qcState.L3 = JSON.parse(JSON.stringify(defaultLevelState));
+
+                // Clear inputs if currently viewing
+                for (let i = 1; i <= TotalPoints; i++) {
+                    document.getElementById(`val_${i}`).value = '';
+                }
+
+                document.getElementById('targetMean').value = '';
+                document.getElementById('targetSD').value = '';
+                document.getElementById('controlLot').value = '';
+
+                saveToLocal();
+                // Force reload to clear everything cleanly
+                location.reload();
+            });
+        }
+
+        function loadDemoData(scenario) {
+            showConfirm("Load Demo Data", "This will replace current data. Continue?", () => {
+
+                // Common Meta
+                document.getElementById('testName').value = "Glucose Demo";
+                document.getElementById('unitMeasure').value = "mg/dL";
+                document.getElementById('teaValue').value = 10;
+                document.getElementById('labUnit').value = "Chemistry";
+
+                qcState.meta.test = "Glucose Demo";
+                qcState.meta.unitMeasure = "mg/dL";
+                qcState.meta.tea = 10;
+
+                const clearAll = () => {
+                    qcState.L1.values = new Array(TotalPoints).fill('');
+                    qcState.L2.values = new Array(TotalPoints).fill('');
+                    qcState.L3.values = new Array(TotalPoints).fill('');
+                    qcState.L1.comments = {};
+                    qcState.L2.comments = {};
+                    qcState.L3.comments = {};
+                    qcState.L1.targetMean = 80; qcState.L1.targetSD = 2;
+                    qcState.L2.targetMean = 120; qcState.L2.targetSD = 4;
+                    qcState.L3.targetMean = 250; qcState.L3.targetSD = 6;
+                };
+
+                const applyData = (lvl, data) => {
+                    data.forEach((v, i) => qcState[lvl].values[i] = v);
+                };
+
+                clearAll();
+
+                const normal = [80, 81, 79, 80.5, 79.5, 80, 81, 79, 80, 82, 78, 80, 80.2, 79.8];
+                const normalL2 = [120, 121, 119, 122, 118, 120, 121, 119, 120, 122, 118, 120, 121];
+                const normalL3 = [250, 252, 248, 250, 249, 251, 250, 253, 247, 250, 251, 249];
+
+                if (scenario === 'normal') {
+                    applyData(qcState.currentLevel, normal);
+                } else if (scenario === '12s') {
+                    applyData(qcState.currentLevel, [80, 81, 79, 85, 79, 80]); // 85 is > 2SD (80+4)
+                } else if (scenario === '13s') {
+                    applyData(qcState.currentLevel, [80, 81, 79, 88, 79, 80]); // 88 is > 3SD (80+6)
+                } else if (scenario === '22s') {
+                    applyData(qcState.currentLevel, [80, 81, 85, 85.5, 79, 80]); // Two consecutive > 2SD
+                } else if (scenario === 'R4s') {
+                    applyData(qcState.currentLevel, [80, 85, 74, 80, 81]); // 85 (+2.5SD) to 74 (-3SD) = 5.5SD spread
+                } else if (scenario === '41s') {
+                    applyData(qcState.currentLevel, [80, 83, 83, 83, 83, 80]); // Four consecutive > 1SD (82)
+                } else if (scenario === 'trend') {
+                    applyData(qcState.currentLevel, [80, 81, 82, 83, 84, 85, 86, 87]); // Clear trend
+                } else if (scenario === 'multi-mixed') {
+                    applyData('L1', normal);
+                    applyData('L2', [120, 122, 118, 135, 119, 120]); // L2 has 1-3s
+                    applyData('L3', [250, 255, 260, 265, 270, 275, 280]); // L3 has trend
+                } else if (scenario === 'multi-l2-err') {
+                    applyData('L1', normal);
+                    applyData('L2', [120, 122, 118, 135, 119, 120]); // L2 has 1-3s
+                    applyData('L3', normalL3);
+                } else if (scenario === 'multi-l1l2-err') {
+                    applyData('L1', [80, 81, 79, 88, 79, 80]); // L1 has 1-3s
+                    applyData('L2', [120, 125, 130, 135, 140, 145, 150]); // L2 has trend
+                    applyData('L3', normalL3);
+                } else if (scenario === 'multi-critical') {
+                    applyData('L1', [80, 90, 80, 90]);
+                    applyData('L2', [120, 140, 120, 140]);
+                    applyData('L3', [250, 200, 250, 200]);
+                }
+
+                saveToLocal();
+                // Trigger refresh
+                switchLevel(qcState.currentLevel, false);
+            });
+        }
+
+        // --- Statistics Calculations ---
+        function calculateStats(values, targetMean, targetSD, TEa) {
+            if (values.length === 0) return { mean: 0, sd: 0, cv: 0, bias: 0, sigma: 0, n: 0 };
+
+            const n = values.length;
+            const sum = values.reduce((a, b) => a + b, 0);
+            const mean = sum / n;
+
+            const variance = values.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (n - 1 || 1);
+            const sd = Math.sqrt(variance);
+            const cv = (sd / mean) * 100;
+
+            const refMean = targetMean || mean;
+            const absBias = Math.abs(mean - refMean);
+            const biasPct = (absBias / refMean) * 100;
+
+            let sigma = 0;
+            if (cv > 0 && TEa) {
+                sigma = (TEa - biasPct) / cv;
+            }
+
+            return {
+                mean: mean,
+                sd: sd,
+                cv: cv,
+                bias: biasPct,
+                sigma: sigma,
+                n: n
+            };
+        }
+
+        // --- Westgard Logic ---
+        function checkWestgard(points, targetMean, targetSD) {
+            if (!targetMean || !targetSD) return [];
+
+            const mean = parseFloat(targetMean);
+            const sd = parseFloat(targetSD);
+            const violations = [];
+            const values = points.map(p => p.y);
+
+            values.forEach((val, i) => {
+                const z = (val - mean) / sd;
+                const absZ = Math.abs(z);
+
+                // 1-3s (Reject)
+                if (absZ > 3) {
+                    violations.push({ index: points[i].x, rule: '1-3s', type: 'Random', severity: 'danger' });
+                }
+
+                // 1-2s (Warning)
+                if (absZ > 2 && absZ <= 3) {
+                    violations.push({ index: points[i].x, rule: '1-2s', type: 'Warning', severity: 'warning' });
+                }
+
+                // 2-2s (Reject)
+                if (i > 0) {
+                    const prevZ = (values[i - 1] - mean) / sd;
+                    if (absZ > 2 && Math.abs(prevZ) > 2 && Math.sign(z) === Math.sign(prevZ)) {
+                        violations.push({ index: points[i].x, rule: '2-2s', type: 'Systematic', severity: 'danger' });
+                    }
+                }
+
+                // R-4s (Reject - within run or across materials)
+                if (i > 0) {
+                    const prevZ = (values[i - 1] - mean) / sd;
+                    if (Math.abs(z - prevZ) > 4 && ((z > 2 && prevZ < -2) || (z < -2 && prevZ > 2))) {
+                        violations.push({ index: points[i].x, rule: 'R-4s', type: 'Random', severity: 'danger' });
+                    }
+                }
+
+                // 4-1s (Reject)
+                if (i >= 3) {
+                    const last4Z = values.slice(i - 3, i + 1).map(v => (v - mean) / sd);
+                    if (last4Z.every(v => v > 1) || last4Z.every(v => v < -1)) {
+                        violations.push({ index: points[i].x, rule: '4-1s', type: 'Systematic', severity: 'danger' });
+                    }
+                }
+
+                // 3-1s (Reject - for N=3)
+                if (i >= 2) {
+                    const last3Z = values.slice(i - 2, i + 1).map(v => (v - mean) / sd);
+                    if (last3Z.every(v => v > 1) || last3Z.every(v => v < -1)) {
+                        violations.push({ index: points[i].x, rule: '3-1s', type: 'Systematic', severity: 'warning' });
+                    }
+                }
+
+                // 2-of-3 2s
+                if (i >= 2) {
+                    const last3Z = values.slice(i - 2, i + 1).map(v => (v - mean) / sd);
+                    const countAbove2 = last3Z.filter(v => v > 2).length;
+                    const countBelow2 = last3Z.filter(v => v < -2).length;
+                    if (countAbove2 >= 2 || countBelow2 >= 2) {
+                        violations.push({ index: points[i].x, rule: '2 of 3 2s', type: 'Systematic', severity: 'danger' });
+                    }
+                }
+
+                // 10x, 8x, 12x (Symmetric rules)
+                const checkXRule = (n, ruleName) => {
+                    if (i >= n - 1) {
+                        const lastN = values.slice(i - (n - 1), i + 1);
+                        if (lastN.every(v => v > mean) || lastN.every(v => v < mean)) {
+                            violations.push({ index: points[i].x, rule: ruleName, type: 'Systematic', severity: 'warning' });
+                        }
+                    }
+                };
+                checkXRule(8, '8x');
+                checkXRule(10, '10x');
+                checkXRule(12, '12x');
+
+                // 7T (Trend)
+                if (i >= 6) {
+                    const last7 = values.slice(i - 6, i + 1);
+                    let up = true, down = true;
+                    for (let j = 1; j < last7.length; j++) {
+                        if (last7[j] <= last7[j - 1]) up = false;
+                        if (last7[j] >= last7[j - 1]) down = false;
+                    }
+                    if (up || down) {
+                        violations.push({ index: points[i].x, rule: '7T', type: 'Trend', severity: 'warning' });
+                    }
+                }
+            });
+
+            return violations;
+        }
+
+        function updateLevelIndicators() {
+            ['L1', 'L2', 'L3'].forEach(lvl => {
+                const points = getDataPoints(lvl);
+                const tMean = qcState[lvl].targetMean;
+                const tSD = qcState[lvl].targetSD;
+
+                let iconHtml = '';
+                if (tMean && tSD && points.length > 0) {
+                    const violations = checkWestgard(points, tMean, tSD);
+                    if (violations.length > 0) {
+                        const isDanger = violations.some(v => v.severity === 'danger');
+                        const color = isDanger ? 'text-danger' : 'text-warning';
+                        iconHtml = ` <i class="bi bi-exclamation-circle-fill ${color}"></i>`;
+                    } else {
+                        iconHtml = ` <i class="bi bi-check-circle-fill text-success"></i>`;
+                    }
+                }
+
+                // Update the button label via mapped ID
+                const btnId = lvl.toLowerCase().replace('l', 'lvl'); // l1 -> lvl1
+                const label = document.querySelector(`label[for="${btnId}"]`);
+                if (label) {
+                    const baseText = { 'L1': 'Level 1', 'L2': 'Level 2', 'L3': 'Level 3' }[lvl];
+                    label.innerHTML = baseText + iconHtml;
+                }
+            });
+        }
+
+        // --- Main Update Function ---
+        function updateDashboard() {
+            const dataPoints = getDataPoints();
+            const values = dataPoints.map(p => p.y);
+
+            let targetMean = parseFloat(document.getElementById('targetMean').value);
+            let targetSD = parseFloat(document.getElementById('targetSD').value);
+
+            if (!targetMean && values.length > 0) {
+                const stats = calculateStats(values);
+                targetMean = stats.mean;
+                targetSD = stats.sd;
+            }
+
+            const TEa = parseFloat(document.getElementById('teaValue').value);
+            const stats = calculateStats(values, targetMean, targetSD, TEa);
+
+            document.getElementById('dispMean').textContent = stats.mean.toFixed(2);
+            document.getElementById('dispSD').textContent = stats.sd.toFixed(2);
+            document.getElementById('dispCV').textContent = stats.cv.toFixed(2) + '%';
+            document.getElementById('dispBias').textContent = stats.bias.toFixed(2) + '%';
+            document.getElementById('dispN').textContent = stats.n;
+
+            if (TEa) {
+                document.getElementById('dispSigma').textContent = stats.sigma.toFixed(2);
+                const sigmaEl = document.getElementById('dispSigma');
+                if (stats.sigma >= 6) sigmaEl.className = 'stat-value text-success';
+                else if (stats.sigma >= 4) sigmaEl.className = 'stat-value text-primary';
+                else if (stats.sigma >= 3) sigmaEl.className = 'stat-value text-warning';
+                else sigmaEl.className = 'stat-value text-danger';
+            } else {
+                document.getElementById('dispSigma').textContent = 'N/A';
+                document.getElementById('dispSigma').className = 'stat-value text-muted';
+            }
+
+            const violations = checkWestgard(dataPoints, targetMean, targetSD);
+            const violationLog = document.getElementById('violationLog');
+            const violationCard = document.getElementById('violationCard');
+            const badge = document.getElementById('violationBadge');
+
+            violationLog.innerHTML = '';
+
+            // Reset input styles
+            for (let i = 1; i <= TotalPoints; i++) {
+                const input = document.getElementById(`val_${i}`);
+                if (input) input.classList.remove('is-invalid', 'border-warning');
+            }
+
+            if (violations.length > 0) {
+                badge.style.display = 'inline-block';
+                badge.className = 'badge bg-danger me-2';
+                badge.textContent = `${violations.length} Violations`;
+                violationCard.style.display = 'block';
+
+                violations.forEach(v => {
+                    const div = document.createElement('div');
+                    div.className = `alert alert-${v.severity === 'danger' ? 'danger' : 'warning'} p-2 mb-2 d-flex justify-content-between`;
+                    div.innerHTML = `<span><strong>${v.rule}</strong> at Point ${v.index} (${v.type})</span> <i class="bi bi-exclamation-circle"></i>`;
+                    violationLog.appendChild(div);
+
+                    // Highlight Input
+                    const input = document.getElementById(`val_${v.index}`);
+                    if (input) {
+                        if (v.severity === 'danger') input.classList.add('is-invalid');
+                        else input.classList.add('border-warning');
+                    }
+                });
+            } else {
+                badge.style.display = 'inline-block';
+                badge.className = 'badge bg-success me-2';
+                badge.textContent = 'QC OK';
+                violationCard.style.display = 'none';
+            }
+
+            updateLevelIndicators(); // Update tabs based on all levels
+            renderChart(dataPoints, targetMean, targetSD, violations);
+
+            const inst = document.getElementById('institutionName').value;
+            const dept = document.getElementById('labUnit').value;
+            if (inst) document.getElementById('headerLabName').textContent = inst + (dept ? ` - ${dept}` : '');
+        }
+
+        function renderChart(dataPoints, mean, sd, violations) {
+            const ctx = document.getElementById('qcChart').getContext('2d');
+
+            if (myChart) myChart.destroy();
+
+            if (!mean || !sd) return;
+
+            const labels = Array.from({ length: TotalPoints }, (_, i) => i + 1);
+            const chartData = new Array(TotalPoints).fill(null);
+
+            dataPoints.forEach(p => {
+                if (p.x <= TotalPoints) chartData[p.x - 1] = p.y;
+            });
+
+            const annotations = {};
+            [3, 2, 1, 0, -1, -2, -3].forEach(multiplier => {
+                const val = mean + (multiplier * sd);
+                let color = '#dee2e6';
+                let label = '';
+
+                if (multiplier === 0) { color = '#333'; label = 'Mean'; }
+                else if (Math.abs(multiplier) === 1) { color = '#198754'; label = multiplier > 0 ? '+1SD' : '-1SD'; }
+                else if (Math.abs(multiplier) === 2) { color = '#ffc107'; label = multiplier > 0 ? '+2SD' : '-2SD'; }
+                else if (Math.abs(multiplier) === 3) { color = '#dc3545'; label = multiplier > 0 ? '+3SD' : '-3SD'; }
+
+                annotations[`line${multiplier}`] = {
+                    type: 'line',
+                    yMin: val,
+                    yMax: val,
+                    borderColor: color,
+                    borderWidth: multiplier === 0 ? 2 : 1,
+                    borderDash: multiplier === 0 ? [] : [5, 5],
+                    label: {
+                        content: label,
+                        display: true,
+                        position: 'start',
+                        backgroundColor: 'rgba(255,255,255,0.8)',
+                        color: color,
+                        font: { size: 10 }
+                    }
+                };
+            });
+
+            const pointColors = [];
+            const pointRadii = [];
+            const pointStyles = [];
+
+            chartData.forEach((val, idx) => {
+                if (val === null) {
+                    pointColors.push('rgba(13, 110, 253, 0.5)');
+                    pointRadii.push(5);
+                    pointStyles.push('circle');
+                    return;
+                }
+
+                const violation = violations.find(v => v.index === idx + 1);
+                let color = '#0d6efd';
+                if (violation) color = violation.severity === 'danger' ? 'red' : 'orange';
+
+                const dataPoint = dataPoints.find(p => p.x === idx + 1);
+                if (dataPoint && dataPoint.comment) {
+                    pointRadii.push(8);
+                    pointStyles.push('rectRot');
+                } else {
+                    pointRadii.push(5);
+                    pointStyles.push('circle');
+                }
+
+                pointColors.push(color);
+            });
+
+            myChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'QC Values',
+                        data: chartData,
+                        borderColor: '#0d6efd',
+                        backgroundColor: '#fff',
+                        pointBackgroundColor: pointColors,
+                        pointBorderColor: pointColors,
+                        pointRadius: pointRadii,
+                        pointStyle: pointStyles,
+                        borderWidth: 2,
+                        tension: 0,
+                        spanGaps: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            min: mean - (4 * sd),
+                            max: mean + (4 * sd),
+                            title: { display: true, text: document.getElementById('unitMeasure').value || 'Value' }
+                        },
+                        x: {
+                            title: { display: true, text: 'Day / Run' }
+                        }
+                    },
+                    plugins: {
+                        annotation: {
+                            annotations: annotations
+                        },
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                afterLabel: function (context) {
+                                    const idx = context.dataIndex;
+                                    const val = context.raw;
+                                    const z = (val - mean) / sd;
+                                    let text = `SDI: ${z.toFixed(2)}`;
+                                    const point = dataPoints.find(p => p.x === idx + 1);
+                                    if (point && point.comment) {
+                                        text += `\nNote: ${point.comment}`;
+                                    }
+                                    return text;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        async function exportReport() {
+            const { jsPDF } = window.jspdf;
+            const doc = new jsPDF('l', 'mm', 'a4');
+            const pageWidth = doc.internal.pageSize.getWidth();
+            const pageHeight = doc.internal.pageSize.getHeight();
+
+            doc.setFontSize(18);
+            const levelName = { 'L1': 'Level 1', 'L2': 'Level 2', 'L3': 'Level 3' }[qcState.currentLevel];
+            doc.text(`Laboratory QC Report - ${levelName}`, pageWidth / 2, 15, { align: 'center' });
+
+            doc.setFontSize(11);
+            doc.text(document.getElementById('institutionName').value || 'Institution Name', 15, 25);
+            doc.setFontSize(10);
+            doc.text(`Department: ${document.getElementById('labUnit').value || '-'}`, 15, 30);
+            doc.text(`Instrument: ${document.getElementById('instrumentName').value || '-'}`, 15, 35);
+
+            const col2X = pageWidth / 2 - 20;
+            doc.text(`Test: ${document.getElementById('testName').value || '-'}`, col2X, 25);
+            doc.text(`Lot (Control): ${document.getElementById('controlLot').value || '-'}`, col2X, 30);
+
+            const col3X = pageWidth - 60;
+            doc.text(`Lot (Reagent): ${document.getElementById('reagentLot').value || '-'}`, col3X, 25);
+            doc.text(`Date: ${new Date().toLocaleDateString()}`, col3X, 30);
+
+            doc.setLineWidth(0.5);
+            doc.line(15, 40, pageWidth - 15, 40);
+
+            doc.setFontSize(11);
+            doc.text("Summary Statistics:", 15, 50);
+
+            const headers = ["Mean", "SD", "CV%", "Bias%", "Sigma", "N"];
+            const data = [
+                document.getElementById('dispMean').textContent,
+                document.getElementById('dispSD').textContent,
+                document.getElementById('dispCV').textContent,
+                document.getElementById('dispBias').textContent,
+                document.getElementById('dispSigma').textContent,
+                document.getElementById('dispN').textContent
+            ];
+
+            let startX = 60;
+            headers.forEach((h, i) => {
+                doc.setFontSize(9);
+                doc.setTextColor(100);
+                doc.text(h, startX + (i * 35), 48);
+                doc.setFontSize(11);
+                doc.setTextColor(0);
+                doc.text(data[i], startX + (i * 35), 53);
+            });
+
+            const canvas = document.getElementById('qcChart');
+            const canvasImg = await html2canvas(document.getElementById('chartCard'), { scale: 2 });
+            const imgData = canvasImg.toDataURL('image/jpeg', 1.0);
+
+            const imgMaxWidth = pageWidth - 30;
+            const imgMaxHeight = pageHeight - 80;
+
+            const imgRatio = canvasImg.width / canvasImg.height;
+            let finalWidth = imgMaxWidth;
+            let finalHeight = finalWidth / imgRatio;
+
+            if (finalHeight > imgMaxHeight) {
+                finalHeight = imgMaxHeight;
+                finalWidth = finalHeight * imgRatio;
+            }
+
+            const xPos = (pageWidth - finalWidth) / 2;
+
+            doc.addImage(imgData, 'JPEG', xPos, 60, finalWidth, finalHeight);
+
+            const bottomY = pageHeight - 15;
+            doc.setLineWidth(0.2);
+
+            doc.line(20, bottomY, 80, bottomY);
+            doc.setFontSize(9);
+            doc.text("Reviewed By", 20, bottomY + 5);
+
+            doc.line(pageWidth - 80, bottomY, pageWidth - 20, bottomY);
+            doc.text("Date", pageWidth - 80, bottomY + 5);
+
+            doc.save(`QC_Report_${qcState.currentLevel}_Landscape.pdf`);
+        }
+
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            if (sidebar.style.marginLeft === '0px') {
+                sidebar.style.marginLeft = '-320px';
+            } else {
+                sidebar.style.marginLeft = '0px';
+            }
+        }
+
+        // --- UI Helpers ---
+        function showConfirm(title, message, callback) {
+            const modalEl = document.getElementById('confirmModal');
+            const modal = new bootstrap.Modal(modalEl);
+
+            document.getElementById('confirmTitle').textContent = title;
+            document.getElementById('confirmMessage').textContent = message;
+
+            const confirmBtn = document.getElementById('confirmBtn');
+            // Remove old listeners to avoid multiple fires
+            const newBtn = confirmBtn.cloneNode(true);
+            confirmBtn.parentNode.replaceChild(newBtn, confirmBtn);
+
+            newBtn.addEventListener('click', () => {
+                modal.hide();
+                callback();
+            });
+
+            modal.show();
+        }
+    </script>
+</body>
+
+</html>
+```

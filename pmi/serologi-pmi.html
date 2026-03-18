@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -11,6 +12,7 @@
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f8f9fa;
         }
+
         .header-section {
             background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
             color: white;
@@ -18,29 +20,34 @@
             margin-bottom: 30px;
             border-radius: 0 0 15px 15px;
         }
+
         .header-title {
             font-size: 1.8rem;
             font-weight: bold;
             text-align: center;
             margin-bottom: 5px;
         }
+
         .header-subtitle {
             font-size: 1.1rem;
             text-align: center;
             margin-bottom: 5px;
         }
+
         .header-month {
             font-size: 1rem;
             text-align: center;
             font-weight: 500;
         }
+
         .main-container {
             background: white;
             border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
             padding: 30px;
             margin-bottom: 30px;
         }
+
         .section-title {
             color: #dc3545;
             font-weight: bold;
@@ -48,12 +55,15 @@
             padding-bottom: 10px;
             border-bottom: 2px solid #dc3545;
         }
+
         .table-container {
             margin-bottom: 30px;
         }
+
         .main-table {
             border: 2px solid #dc3545;
         }
+
         .main-table th {
             background-color: #dc3545;
             color: white;
@@ -62,13 +72,16 @@
             font-weight: bold;
             font-size: 0.9rem;
         }
+
         .main-table td {
             vertical-align: middle;
             text-align: center;
         }
+
         .summary-table {
             border: 2px solid #28a745;
         }
+
         .summary-table th {
             background-color: #28a745;
             color: white;
@@ -77,99 +90,122 @@
             font-weight: bold;
             font-size: 0.9rem;
         }
+
         .summary-table td {
             vertical-align: middle;
             text-align: center;
         }
+
         .summary-table td.currency-display {
             vertical-align: middle;
             text-align: right;
         }
+
         .total-row {
             background-color: #e9ecef;
             font-weight: bold;
         }
+
         .group-total-row {
             background-color: #f8f9fa;
             font-weight: bold;
             border-top: 2px solid #dee2e6;
         }
+
         .same-date-row {
             border-left: 4px solid #007bff;
         }
+
         .btn-custom {
             border-radius: 8px;
             padding: 10px 20px;
             font-weight: 500;
             transition: all 0.3s ease;
         }
+
         .btn-custom:hover {
             transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
         }
-        .form-control, .form-select {
+
+        .form-control,
+        .form-select {
             border-radius: 8px;
             border: 1px solid #ddd;
             transition: border-color 0.3s ease;
         }
-        .form-control:focus, .form-select:focus {
+
+        .form-control:focus,
+        .form-select:focus {
             border-color: #dc3545;
             box-shadow: 0 0 0 0.2rem rgba(220, 53, 69, 0.25);
         }
+
         .signature-cell {
             height: 60px;
             background: linear-gradient(45deg, #f8f9fa 25%, transparent 25%, transparent 75%, #f8f9fa 75%, #f8f9fa),
-                        linear-gradient(45deg, #f8f9fa 25%, transparent 25%, transparent 75%, #f8f9fa 75%, #f8f9fa);
+                linear-gradient(45deg, #f8f9fa 25%, transparent 25%, transparent 75%, #f8f9fa 75%, #f8f9fa);
             background-size: 20px 20px;
             background-position: 0 0, 10px 10px;
             border: 1px solid #ddd;
         }
+
         .input-group-text {
             background-color: #dc3545;
             color: white;
             border-color: #dc3545;
         }
+
         .currency-display {
             font-family: 'Courier New', monospace;
             font-weight: bold;
         }
+
         .date-input {
             text-align: left;
         }
+
         .samples-input {
             text-align: right;
         }
+
         .btn-group-custom {
             gap: 10px;
             margin-top: 20px;
         }
+
         .footer-section {
             background: white;
             border-radius: 15px;
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.1);
             padding: 20px;
             margin-top: 30px;
         }
+
         .signature-section {
             display: flex;
             justify-content: space-between;
             margin-top: 30px;
         }
+
         .signature-box {
             text-align: center;
             width: 300px;
         }
+
         .signature-line {
             border-top: 1px solid #000;
             margin-top: 80px;
             padding-top: 5px;
         }
+
         .notes-section {
             margin-top: 30px;
             padding: 20px;
             background-color: #f8f9fa;
             border-radius: 10px;
         }
+
         .configuration-section {
             background: #fff3cd;
             border-radius: 10px;
@@ -177,25 +213,124 @@
             margin-bottom: 20px;
             border-left: 4px solid #ffc107;
         }
+
         .config-title {
             color: #856404;
             font-weight: bold;
             margin-bottom: 15px;
         }
+
         .alert-info {
             background-color: #d1ecf1;
             border-color: #bee5eb;
             color: #0c5460;
         }
+
+        @media print {
+            body {
+                background-color: white;
+                font-size: 11pt;
+            }
+
+            .header-section {
+                padding: 10px 0;
+                margin-bottom: 20px;
+                color: black;
+                background: none;
+                border: none;
+                border-bottom: 2px solid #000;
+                border-radius: 0;
+            }
+
+            .header-section input {
+                border: none;
+                background: none;
+                font-weight: bold;
+                color: black;
+                padding: 0;
+                text-align: center;
+                font-size: 14pt;
+            }
+
+            .main-container,
+            .footer-section {
+                box-shadow: none;
+                padding: 0;
+                margin-bottom: 20px;
+                border: none;
+            }
+
+            .main-container {
+                margin-top: 20px;
+            }
+
+            .configuration-section,
+            .btn-group-custom,
+            .text-center.my-4,
+            .alert,
+            .notes-section,
+            th:last-child,
+            td:last-child {
+                display: none !important;
+            }
+
+            .summary-table th:last-child,
+            .summary-table td:last-child {
+                display: table-cell !important;
+            }
+
+            .main-table th:last-child,
+            .main-table td:last-child {
+                display: none !important;
+            }
+
+            .section-title {
+                font-size: 14pt;
+                border: none;
+                margin-bottom: 15px;
+                text-decoration: underline;
+                color: #000;
+            }
+
+            /* Page Break Logic */
+            /* Input Data Table (Page 1) */
+            .main-container:nth-of-type(2) {
+                page-break-after: always;
+            }
+
+            /* Summary Table (Page 2) */
+            .main-container:nth-of-type(3) {
+                page-break-before: always;
+            }
+
+            .signature-section {
+                page-break-inside: avoid;
+                margin-top: 50px;
+            }
+
+            .main-table,
+            .summary-table {
+                width: 100% !important;
+                border: 1px solid #000;
+            }
+
+            table td,
+            table th {
+                border: 1px solid #000 !important;
+                padding: 4px !important;
+            }
+        }
     </style>
 </head>
+
 <body>
     <div class="header-section">
         <div class="container">
             <div class="header-title">PEMBAGIAN SEROLOGI</div>
             <div class="header-subtitle">UDD PMI KABUPATEN SEMARANG</div>
             <div class="header-month">
-                <input type="month" id="reportMonth" class="form-control d-inline-block w-auto" value="2025-04" onchange="updateMonthDisplay()">
+                <input type="month" id="reportMonth" class="form-control d-inline-block w-auto" value="2025-04"
+                    onchange="updateMonthDisplay()">
             </div>
         </div>
     </div>
@@ -209,7 +344,8 @@
             <div class="row">
                 <div class="col-md-4">
                     <label class="form-label">Tarif per Sample (Rp)</label>
-                    <input type="number" id="ratePerSample" class="form-control" value="2000" min="1000" max="10000" onchange="updateAllCalculations()">
+                    <input type="number" id="ratePerSample" class="form-control" value="2000" min="1000" max="10000"
+                        onchange="updateAllCalculations()">
                 </div>
                 <div class="col-md-4">
                     <label class="form-label">Mode Pembagian</label>
@@ -235,7 +371,8 @@
             </h4>
 
             <div class="alert alert-info">
-                <strong>Panduan:</strong> Sistem akan menghitung pembagian otomatis berdasarkan jumlah petugas per tanggal.
+                <strong>Panduan:</strong> Sistem akan menghitung pembagian otomatis berdasarkan jumlah petugas per
+                tanggal.
                 Tarif saat ini: <span id="currentRate">Rp 2.000</span> per sample.
             </div>
 
@@ -362,7 +499,7 @@
             </div>
 
 
-                    <div class="text-center my-4">
+            <div class="text-center my-4">
                 <div class="btn-group">
                     <button class="btn btn-success btn-custom btn-lg" onclick="exportToExcel()">
                         <i class="fas fa-file-excel"></i> Export ke Excel
@@ -376,7 +513,8 @@
                 </div>
             </div>
 
-    </div>        </div>
+        </div>
+    </div>
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/js/all.min.js"></script>
@@ -411,7 +549,7 @@
                 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
             ];
 
-            switch(format) {
+            switch (format) {
                 case 'dd/mm/yyyy': return `${day}/${month}/${year}`;
                 case 'dd mmm yyyy': return `${day} ${months[date.getMonth()]} ${year}`;
                 default: return `${day}-${month}-${year}`;
@@ -489,15 +627,15 @@
                 <td class="text-center">${isFirstInGroup ? dateGroups.length : ''}</td>
                 <td class="date-column">
                     ${isFirstInGroup ?
-                        `<input type="date" class="form-control date-input" id="date-${group.id}" onchange="updateGroupDate(${group.id})">` :
-                        ''
-                    }
+                    `<input type="date" class="form-control date-input" id="date-${group.id}" onchange="updateGroupDate(${group.id})">` :
+                    ''
+                }
                 </td>
                 <td class="samples-column">
                     ${isFirstInGroup ?
-                        `<input type="number" class="form-control samples-input" id="samples-${group.id}" min="1" onchange="updateGroupSamples(${group.id})">` :
-                        ''
-                    }
+                    `<input type="number" class="form-control samples-input" id="samples-${group.id}" min="1" onchange="updateGroupSamples(${group.id})">` :
+                    ''
+                }
                 </td>
                 <td>
                     <select class="form-select" id="officer-${rowCounter}" onchange="updateOfficer(${rowCounter}, ${group.id})">
@@ -505,9 +643,9 @@
                         ${employees.map(emp => `<option value="${emp}">${emp}</option>`).join('')}
                     </select>
                     ${document.getElementById('divisionMode').value === 'weighted' ?
-                        `<input type="number" class="form-control mt-1" id="weight-${rowCounter}" min="1" max="10" value="1" placeholder="Bobot" onchange="updateOfficerWeight(${rowCounter}, ${group.id})">` :
-                        ''
-                    }
+                    `<input type="number" class="form-control mt-1" id="weight-${rowCounter}" min="1" max="10" value="1" placeholder="Bobot" onchange="updateOfficerWeight(${rowCounter}, ${group.id})">` :
+                    ''
+                }
                 </td>
                 <td class="text-center"><span id="percentage-${rowCounter}">0%</span></td>
                 <td class="text-end currency-display"><span id="salary-${rowCounter}">Rp 0</span></td>
@@ -761,85 +899,177 @@
             const monthValue = document.getElementById('reportMonth').value;
             const [year, month] = monthValue.split('-');
             const months = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
-                          'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+                'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
             const monthName = months[parseInt(month) - 1];
 
-            // Main table data
-            const mainTableData = [
-                ['PEMBAGIAN SEROLOGI'],
-                ['UDD PMI KABUPATEN SEMARANG'],
-                [`BULAN ${monthName} ${year}`],
-                [],
-                ['NO', 'TGL SEROLOGI', 'JML SAMPLE', 'PETUGAS', '%', 'NOMINAL', 'JUMLAH']
-            ];
-
+            // 1. Prepare Main Table Data
+            const mainRows = [];
             dateGroups.forEach((group, groupIndex) => {
                 group.officers.forEach((officer, officerIndex) => {
                     if (officer.name) {
                         const dateFormatted = group.date ? formatDate(group.date, document.getElementById('dateFormat').value) : '';
-                        mainTableData.push([
+                        const isLastInGroup = officerIndex === group.officers.filter(o => o.name).length - 1;
+                        mainRows.push([
                             officerIndex === 0 ? groupIndex + 1 : '',
                             officerIndex === 0 ? dateFormatted : '',
                             officerIndex === 0 ? group.samples : '',
                             officer.name,
                             officer.percentage.toFixed(1) + '%',
                             officer.salary,
-                            officerIndex === group.officers.filter(o => o.name).length - 1 ? group.totalAmount : ''
+                            isLastInGroup ? group.totalAmount : ''
                         ]);
                     }
                 });
             });
 
-            mainTableData.push([]);
-            mainTableData.push(['JUMLAH', '', dateGroups.reduce((sum, g) => sum + g.samples, 0), '', '', '',
-                              dateGroups.reduce((sum, g) => sum + g.totalAmount, 0)]);
+            // 2. Prepare Summary Table Data
+            const summaryDataList = [];
+            const employeeData = {};
 
-            // Add signature sections to Excel
-            mainTableData.push([]);
-            mainTableData.push([]);
-            mainTableData.push(['Mengetahui', '', '', '', '', `Ungaran, ${new Date().getDate()} ${monthName} ${year}`]);
-            mainTableData.push(['Kepala UDD', '', '', '', '', 'Koordinator Pengelolaan Darah']);
-            mainTableData.push([]);
-            mainTableData.push([]);
-            mainTableData.push([]);
-            mainTableData.push(['dr. Diyah Fitriyani, M.Kes.', '', '', '', '', 'Yuni Masdaroh, AMAK']);
-
-            const mainWs = XLSX.utils.aoa_to_sheet(mainTableData);
-            XLSX.utils.book_append_sheet(wb, mainWs, 'Pembagian Serologi');
-
-            // Summary table
-            const summaryTableData = [
-                ['NO', 'NAMA', 'TGL SEROLOGI', 'NOMINAL', 'JUMLAH', 'TANDA TANGAN']
-            ];
-
-            const summaryRows = document.querySelectorAll('#summaryTableBody tr');
-            summaryRows.forEach(row => {
-                const cells = row.querySelectorAll('td');
-                if (cells.length >= 5) {
-                    summaryTableData.push([
-                        cells[0].textContent.trim(),
-                        cells[1].textContent.trim(),
-                        cells[2].textContent.trim().replace(/<br>/g, '\n'),
-                        cells[3].textContent.trim().replace(/<br>/g, '\n'),
-                        cells[4].textContent.trim(),
-                        ''
-                    ]);
+            // Build employee data
+            dateGroups.forEach(group => {
+                if (group.date && group.samples > 0) {
+                    group.officers.forEach(officer => {
+                        if (officer.name && officer.salary > 0) {
+                            if (!employeeData[officer.name]) {
+                                employeeData[officer.name] = { dates: [], totalSalary: 0 };
+                            }
+                            employeeData[officer.name].dates.push({
+                                date: formatDate(group.date, document.getElementById('dateFormat').value),
+                                salary: officer.salary
+                            });
+                            employeeData[officer.name].totalSalary += officer.salary;
+                        }
+                    });
                 }
             });
 
-            // Add signature sections to summary sheet
-            summaryTableData.push([]);
-            summaryTableData.push([]);
-            summaryTableData.push(['', '', '', '', '', 'PALANG MERAH INDONESIA']);
-            summaryTableData.push(['', '', '', '', '', 'Kabupaten Semarang']);
-            summaryTableData.push(['', '', '', '', '', 'Unit Donor Darah']);
-            summaryTableData.push([]);
-            summaryTableData.push([]);
-            summaryTableData.push(['', '', '', '', '', 'Kepala']);
+            let empNo = 1;
+            employees.forEach(employee => {
+                if (employeeData[employee]) {
+                    summaryDataList.push({
+                        no: empNo,
+                        name: employee,
+                        dates: employeeData[employee].dates.map(d => d.date),
+                        salaries: employeeData[employee].dates.map(d => d.salary),
+                        totalSalary: employeeData[employee].totalSalary
+                    });
+                    empNo++;
+                }
+            });
 
-            const summaryWs = XLSX.utils.aoa_to_sheet(summaryTableData);
-            XLSX.utils.book_append_sheet(wb, summaryWs, 'Ringkasan Petugas');
+            // 3. Combine into Single Sheet Data
+            const wsData = [
+                // Header (Rows 0-3)
+                ['PEMBAGIAN SEROLOGI', '', '', '', '', '', '', '', 'PEMBAGIAN SEROLOGI'],
+                ['UDD PMI KABUPATEN SEMARANG', '', '', '', '', '', '', '', 'UDD PMI KABUPATEN SEMARANG'],
+                [`BULAN ${monthName} ${year}`, '', '', '', '', '', '', '', `BULAN ${monthName} ${year}`],
+                ['', '', '', '', '', '', '', '', ''],
+                // Column Headers
+                ['NO', 'TGL SEROLOGI', 'JML SAMPLE', 'PETUGAS', '%', 'NOMINAL', 'JUMLAH', '', 'NO', 'NAMA', 'TGL SEROLOGI', 'NOMINAL', 'JUMLAH', 'TANDA TANGAN']
+            ];
 
+            const maxRows = Math.max(mainRows.length, summaryDataList.length);
+
+            for (let i = 0; i < maxRows; i++) {
+                const mainRow = mainRows[i] || ['', '', '', '', '', '', ''];
+                const sumData = summaryDataList[i];
+
+                if (sumData) {
+                    const count = Math.max(sumData.dates.length, 1);
+
+                    // First line of this summary entry
+                    wsData.push([
+                        ...mainRow,
+                        '', // Gap
+                        sumData.no,
+                        sumData.name,
+                        sumData.dates[0] || '',
+                        sumData.salaries[0] || '',
+                        sumData.totalSalary,
+                        '' // TTD
+                    ]);
+
+                    // Additional lines for this summary entry
+                    for (let j = 1; j < count; j++) {
+                        wsData.push([
+                            '', '', '', '', '', '', '', // Empty Main (Spacer)
+                            '', // Gap
+                            '', '', // No/Name empty
+                            sumData.dates[j] || '',
+                            sumData.salaries[j] || '',
+                            '', // Total empty
+                            ''
+                        ]);
+                    }
+                } else {
+                    // Only Main Row, no Summary Data (or ran out)
+                    wsData.push([
+                        ...mainRow,
+                        '',
+                        '', '', '', '', '', '' // Empty Summary fields
+                    ]);
+                }
+            }
+
+            // Total Row
+            const totalSamples = dateGroups.reduce((sum, g) => sum + g.samples, 0);
+            const totalAmount = dateGroups.reduce((sum, g) => sum + g.totalAmount, 0);
+
+            wsData.push([
+                'JUMLAH', '', totalSamples, '', '', '', totalAmount,
+                '',
+                '', '', '', '', totalAmount, ''
+            ]);
+
+            // Signatures
+            const today = `${new Date().getDate()} ${monthName} ${year}`;
+            wsData.push([]);
+            // Matching the previous layout but ensuring clean code
+            wsData.push(['', '', '', '', '', '', '', '', '', '', '', `Ungaran, ${today}`]);
+            wsData.push(['', '', '', '', '', '', '', '', '', '', '', 'Koordinator Pengelolaan Darah']);
+            wsData.push(['Mengetahui', '', '', '', '', '', '', '', '', '', '', '']);
+            wsData.push(['Kepala UDD', '', '', '', '', '', '', '', '', '', '', '']);
+            wsData.push([]);
+            wsData.push([]);
+            wsData.push(['dr. Diyah Fitriyani, M.Kes.', '', '', '', '', '', '', '', '', '', '', 'Yuni Masdaroh, AMAK']);
+
+            const ws = XLSX.utils.aoa_to_sheet(wsData);
+
+            // Set Column Widths
+            ws['!cols'] = [
+                { wch: 5 },  // Main NO
+                { wch: 15 }, // Main TGL
+                { wch: 10 }, // Main JML
+                { wch: 20 }, // Main PETUGAS
+                { wch: 8 },  // Main %
+                { wch: 15 }, // Main NOMINAL
+                { wch: 15 }, // Main JUMLAH
+                { wch: 5 },  // Gap
+                { wch: 5 },  // Sum NO
+                { wch: 20 }, // Sum NAMA
+                { wch: 15 }, // Sum TGL
+                { wch: 15 }, // Sum NOMINAL
+                { wch: 15 }, // Sum JUMLAH
+                { wch: 15 }  // Sum TTD
+            ];
+
+            // Apply Currency Format
+            const currencyFormat = '_("Rp"* #,##0_);_("Rp"* (#,##0);_("Rp"* "-"_);_(@_)';
+
+            const range = XLSX.utils.decode_range(ws['!ref']);
+            for (let R = range.s.r; R <= range.e.r; ++R) {
+                // Columns F(5), G(6), L(11), M(12)
+                [5, 6, 11, 12].forEach(C => {
+                    const cell_address = { c: C, r: R };
+                    const cell_ref = XLSX.utils.encode_cell(cell_address);
+                    if (ws[cell_ref] && ws[cell_ref].t === 'n') {
+                        ws[cell_ref].z = currencyFormat;
+                    }
+                });
+            }
+
+            XLSX.utils.book_append_sheet(wb, ws, 'Pembagian Serologi');
             XLSX.writeFile(wb, `Pembagian_Serologi_${monthValue}.xlsx`);
         }
 
@@ -847,7 +1077,7 @@
             const monthValue = document.getElementById('reportMonth').value;
             const [year, month] = monthValue.split('-');
             const months = ['JANUARI', 'FEBRUARI', 'MARET', 'APRIL', 'MEI', 'JUNI',
-                          'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
+                'JULI', 'AGUSTUS', 'SEPTEMBER', 'OKTOBER', 'NOVEMBER', 'DESEMBER'];
             const monthName = months[parseInt(month) - 1];
 
             // Create CSV content similar to the template format
@@ -1007,4 +1237,5 @@
         }
     </script>
 </body>
+
 </html>

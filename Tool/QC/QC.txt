@@ -1,0 +1,2067 @@
+
+<div class="alert alert-secondary rounded-0" role="alert">
+<h4 class="alert-heading">Intruksi</h4><p class="mb-0">Tool Westgard <i>quality control</i>/kontrol kualitas (QC) <i>calculator online</i> merupakan alat pelatihan dan edukasi yang dirancang khusus untuk kontrol kualitas laboratorium kesehatan. Tool ini memiliki dua tujuan utama, pertama perhitungan kontrol kualitas dimana menghitung metrik QC seperti Rata-rata (mean) dan standar deviasi bulanan, Rata-rata dan standar deviasi kumulatif dan Koefisien variasi (CV). kedua Pembuatan Grafik Kontrol, membuat Grafik Kontrol Levey-Jennings, yang merupakan standar untuk QC laboratorium kesehatan. Memungkinkan pengguna untuk mengatur batas kontrol sesuai kebutuhan. Dapat menghasilkan grafik kosong dengan garis kontrol untuk tujuan pelatihan dan dilengkapi dengan deteksi otomatis pelanggaran aturan QC umum untuk tujuan pembelajaran.</p>
+</div>
+<div class="alert alert-warning alert-dismissible fade show d-md-none" role="alert">
+    <div class="d-flex align-items-center">
+        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+        <div>
+            <strong>Pemberitahuan:</strong> Untuk pengalaman terbaik, disarankan menggunakan desktop/laptop untuk mengakses alat ini.
+        </div>
+    </div>
+    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+</div>
+<style>
+#chart-section{background-color:#fff;margin-top:2rem}#controlChart{max-width:100%;height:400px}.chart-container{position:relative;height:400px;width:100%}.calc-results-group .input-group,.measurements-group .input-group{margin-bottom:1rem}.measurements-group .input-group-text{min-width:60px}.btn-group{display:flex;flex-wrap:wrap;gap:.5rem}.btn-group .btn{flex:1 1 auto;min-width:120px;margin-bottom:.5rem}@media print{.print-chart-only,.print-chart-only #chart-section,.print-chart-only #chart-section .card-body,.print-chart-only #chart-section .card-body>div{height:100vh!important;padding:0!important;margin:0!important}@page{size:landscape;margin:0}.print-chart-only #chart-section .btn-group,.print-chart-only #chart-section .card-header,.print-chart-only #chart-section .mt-3,.print-chart-only *{display:none!important}.print-chart-only #chart-section,.print-chart-only #chart-section *,.print-chart-only #chart-section .card-body,.print-chart-only #chart-section .card-body>div,.print-chart-only #controlChart{display:block!important;visibility:visible!important}.print-chart-only #chart-section{position:fixed!important;top:0!important;left:0!important;width:100vw!important;background:#fff!important;page-break-inside:avoid!important;page-break-before:avoid!important;page-break-after:avoid!important}.print-chart-only #controlChart{width:100%!important;height:100%!important;max-height:100vh!important;padding:0!important;margin:0!important}.print-chart-only .card:not(#chart-section),.print-chart-only .container:not(#chart-section){display:none!important;height:0!important;overflow:hidden!important}}@media (max-width:768px){.btn-group,.post .input-group{flex-direction:column}.btn-group .btn{width:100%}.calc-results-group,.measurements-group .input-group{overflow-x:auto!important;-webkit-overflow-scrolling:touch}.container{padding:10px!important}.card{margin-bottom:10px!important}.measurements-group .input-group{flex-direction:row!important;flex-wrap:nowrap!important}.measurements-group .input-group-text{width:60px!important;flex-shrink:0}.measurements-group .input-group input{width:60px!important;min-width:60px!important;flex-shrink:0}.stacked-on-mobile{flex-direction:column!important}.btn-group>*,.post .input-group>*,.stacked-on-mobile>*{margin-bottom:5px}.calc-results-group{white-space:nowrap!important;padding-bottom:10px}.calc-results-group .col-md-4{display:inline-block!important;width:300px!important;padding-right:15px;vertical-align:top;white-space:normal}.calc-results-group .input-group{flex-direction:row!important;width:100%!important}.calc-results-group .btn{width:auto!important;flex-shrink:0}.calc-results-group .form-control{width:100px!important;flex-shrink:0}body:not(.print-chart-only){zoom:0.6}.print-chart-only #controlChart{width:100vw!important;height:100vh!important}}.input-group-text{min-width:60px;justify-content:center}.card-header{padding:1rem}.card-body{padding:1.25rem}
+</style>
+  
+<!-- User Info Card -->
+<h5 class="mb-3">Data Entry Information</h5>
+
+<form class="row g-3">
+<div class="col-6"><label for="analyst" class="form-label">Analyst</label>
+<input type="text" class="form-control form-control-sm" id="analyst" name="analyst"/>
+</div>
+<div class="col-6"><label for="test" class="form-label">Test</label>
+<input type="text" class="form-control form-control-sm" id="test" name="test"/>
+</div>
+<div class="col-6"><label for="control" class="form-label">Control Material</label>
+<input type="text" class="form-control form-control-sm" id="control" name="control"/>
+</div>
+<div class="col-6"><label for="month" class="form-label">Month</label>
+<input type="date" class="form-control form-control-sm" id="month" name="month"/>
+</div>
+</form><hr/> <!-- End of User Info Card -->
+
+
+<!-- Monthly Measurements Card -->
+<h5 class="mb-3">Monthly Mean, Standard Deviation &amp; CV</h5>
+
+<p class="text-muted mb-4">Enter up to 40 measurements, then click the buttons to obtain the calculated values for the mean, standard deviation, and CV. Blank entry boxes are not included in the calculations but zeros are.</p>
+                
+<form name="CALCMEAN">
+<div class="row g-2 mb-4">
+<!-- Row 1-10 -->
+<div class="measurements-group">
+<div class="col-12 mb-3"><div class="input-group input-group-sm">
+<span class="input-group-text">1-10</span>
+<input type="text" class="form-control form-control-sm" name="r1"/><input type="text" class="form-control form-control-sm" name="r2"/><input type="text" class="form-control form-control-sm" name="r3"/><input type="text" class="form-control form-control-sm" name="r4"/><input type="text" class="form-control form-control-sm" name="r5"/><input type="text" class="form-control form-control-sm" name="r6"/><input type="text" class="form-control form-control-sm" name="r7"/><input type="text" class="form-control form-control-sm" name="r8"/><input type="text" class="form-control form-control-sm" name="r9"/><input type="text" class="form-control form-control-sm" name="r10"/>
+</div></div>
+<!-- Row 11-20 -->
+<div class="col-12 mb-3"><div class="input-group input-group-sm">
+<span class="input-group-text">11-20</span>
+<input type="text" class="form-control form-control-sm" name="r11"/><input type="text" class="form-control form-control-sm" name="r12"/><input type="text" class="form-control form-control-sm" name="r13"/><input type="text" class="form-control form-control-sm" name="r14"/><input type="text" class="form-control form-control-sm" name="r15"/><input type="text" class="form-control form-control-sm" name="r16"/><input type="text" class="form-control form-control-sm" name="r17"/><input type="text" class="form-control form-control-sm" name="r18"/><input type="text" class="form-control form-control-sm" name="r19"/><input type="text" class="form-control form-control-sm" name="r20"/>
+</div></div>
+<!-- Row 21-30 -->
+<div class="col-12 mb-3"><div class="input-group input-group-sm">
+<span class="input-group-text">21-30</span>
+<input type="text" class="form-control form-control-sm" name="r21"/><input type="text" class="form-control form-control-sm" name="r22"/><input type="text" class="form-control form-control-sm" name="r23"/><input type="text" class="form-control form-control-sm" name="r24"/><input type="text" class="form-control form-control-sm" name="r25"/><input type="text" class="form-control form-control-sm" name="r26"/><input type="text" class="form-control form-control-sm" name="r27"/><input type="text" class="form-control form-control-sm" name="r28"/><input type="text" class="form-control form-control-sm" name="r29"/><input type="text" class="form-control form-control-sm" name="r30"/>
+</div></div>
+<!-- Row 31-40 -->
+<div class="col-12 mb-3"><div class="input-group input-group-sm">
+<span class="input-group-text">31-40</span>
+<input type="text" class="form-control form-control-sm" name="r31"/><input type="text" class="form-control form-control-sm" name="r32"/><input type="text" class="form-control form-control-sm" name="r33"/><input type="text" class="form-control form-control-sm" name="r34"/><input type="text" class="form-control form-control-sm" name="r35"/><input type="text" class="form-control form-control-sm" name="r36"/><input type="text" class="form-control form-control-sm" name="r37"/><input type="text" class="form-control form-control-sm" name="r38"/><input type="text" class="form-control form-control-sm" name="r39"/><input type="text" class="form-control form-control-sm" name="r40"/>
+</div></div>
+</div></div><hr/>
+
+ <!-- Calculation Results -->
+<div class="calc-results-group">
+<div class="row g-3">
+<div class="col-md-4"><label class="form-label">Control Mean</label>
+<div class="input-group">
+<button class="btn btn-orange" type="button" onclick="calcMean()">Calculate</button>
+<input type="text" class="form-control form-control-sm" name="mean" readonly/>
+</div></div>
+<div class="col-md-4"><label class="form-label">Standard Deviation</label>
+<div class="input-group">
+<button class="btn btn-orange" type="button" onclick="calcStanDev()">Calculate</button>
+<input type="text" class="form-control form-control-sm" name="StanDev" readonly/>
+</div></div>
+<div class="col-md-4"><label class="form-label">Coefficient of Variation (CV)</label>
+<div class="input-group">
+<!-- Add hidden fields -->
+<input type="hidden" name="hmean" value=""/><input type="hidden" name="hStanDev" value=""/><input type="hidden" name="hCV" value=""/>
+<button class="btn btn-orange" type="button" onclick="calcCV()">Calculate</button>
+<input type="text" class="form-control form-control-sm" name="CV" onChange="value = hCV.value" readonly/>
+</div></div>
+</div></div><hr/> <!-- End of calculations -->   
+    
+<div id="notification-area" class="alert alert-secondary" style="display: none; margin-top: 10px;">
+<div class="notification-title fw-bold mb-2"></div><div class="notification-stats mb-2"></div><div class="notification-description"></div><div class="notification-steps mt-2"></div>
+</div>
+
+<div class="d-flex justify-content-between">  
+  <button class="btn btn-success" type="button" data-bs-toggle="collapse" data-bs-target="#Showsampledata" aria-expanded="false" aria-controls="Showsampledata">
+    Show sample data</button>
+  <button type="button" class="btn btn-light" onclick="doReset(document.CALCMEAN, 0, 40)">Reset</button>
+</div>
+  
+<div class="collapse" id="Showsampledata">
+<div class="card card-body mt-3">
+  
+<div class="alert alert-danger" role="alert">
+Notification, the example data here can display a simulation of a violation, but due to limited detection in javascript, it is likely that there will be no conclusion of the violation. As the creator, I am still trying to find bugs in this tool, thank you.
+</div>
+  
+<!-- Control Buttons -->
+<div class="d-grid gap-2">
+ <!-- Replace the existing button with this button group -->
+<div class="btn-group mb-3">
+<button type="button" class="btn btn-secondary" onclick="loadDefaults('normal')">Normal Data</button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('12s')">1<sub>2s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('13s')">1<sub>3s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('22s')">2<sub>2s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('41s')">4<sub>1s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('R4s')">R<sub>4s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('10x')">10<sub>x</sub></button>
+    <!-- Add these buttons -->
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('8x')">8<sub>x</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('12x')">12<sub>x</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('2of32s')">2 of 3<sub>2s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('31s')">3<sub>2s</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('6x')">6<sub>x</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('9x')">9<sub>x</sub></button>
+    <button type="button" class="btn btn-secondary" onclick="loadDefaults('7T')">7<sub>T</sub></button>
+</div></div></div></div><!-- End of exemple button -->
+<hr/>
+</form>
+
+        
+<!-- Comulative Settings -->
+<h5>Cumulative/Lot-to-Date Calculator</h5>
+
+<p class="text-muted">To calculate cumulative control limits, enter the previous month's figures for n, sum of x, and sum of x squared, then push the "Total" button. To calculate monthly control limits, just push the "Total" button and only the monthly figures will be used.</p>
+                
+<form name="Cumulative" class="row g-3">
+<!-- Previous moth -->    
+<div class="col-4"><div class="card">
+<div class="card-header">Previous month's data</div>
+<div class="card-body">
+<div class="mb-3"><label class="form-label">n</label>
+<input type="text" class="form-control form-control-sm" name="n1" value="0"/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x</label>
+<input type="text" class="form-control form-control-sm" name="s1" value="0"/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x²</label>
+<input type="text" class="form-control form-control-sm" name="si1" value="0"/>
+</div></div>
+</div></div> <!-- End of previous month -->
+<!-- This month -->
+<div class="col-4"><div class="card">
+<div class="card-header">This month's data</div>
+<div class="card-body">
+<div class="mb-3"><label class="form-label">n</label>
+<input type="text" class="form-control form-control-sm" name="n2" value="0"/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x</label>
+<input type="text" class="form-control form-control-sm" name="s2" value="0"/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x²</label>
+<input type="text" class="form-control form-control-sm" name="si2" value="0"/>
+</div></div>
+</div></div><!-- End of this month -->
+<!-- Total -->
+<div class="col-4"><div class="card">
+<div class="card-header"><button type="button" class="btn btn-orange btn-sm float-end" onclick="getTotal()">Total</button>Totals</div>
+<div class="card-body">
+<div class="mb-3"><label class="form-label">n</label>
+<input type="hidden" name="hn3" value=""/>
+<input type="text" class="form-control form-control-sm" name="n3" value="0" onChange="value = hn3.value" readonly/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x</label>
+<input type="hidden" name="hs3" value=""/>
+<input type="text" class="form-control form-control-sm" name="s3" value="0" onChange="value = hs3.value" readonly/>
+</div>
+<div class="mb-3"><label class="form-label">Sum of x²</label>
+<input type="hidden" name="hsi3" value=""/>
+<input type="text" class="form-control form-control-sm" name="si3" value="0" onChange="value = hsi3.value" readonly/>
+</div></div>
+</div></div> <!-- End of totals -->
+
+<div class="col-12"><hr/>
+<input type="hidden" name="hcummean" value=""/><input type="hidden" name="hcumstandev" value=""/><input type="hidden" name="hcumcv" value=""/>
+
+<!-- Comulative -->
+<div class="calc-results-group">
+<div class="row g-3 mt-2">
+<div class="col-md-4"><label class="form-label">Cumulative Control Mean</label>
+<div class="input-group">
+<button class="btn btn-orange" type="button" onclick="calcCumMean()">Calculate</button>
+<input type="text" class="form-control form-control-sm" name="cummean" onChange="value = hcummean.value" readonly/>
+</div></div>
+<div class="col-md-4"><label class="form-label">Cumulative SD</label>
+<div class="input-group">
+<button class="btn btn-orange" type="button" onclick="calcCumStanDev2()">Calculate</button>
+ <input type="text" class="form-control form-control-sm" name="cumstandev" onChange="value = hcumstandev.value" readonly/>
+ </div></div>
+<div class="col-md-4"><label class="form-label">Cumulative CV</label>
+<div class="input-group">
+<button class="btn btn-orange" type="button" onclick="calcCumCV()">Calculate</button>
+<input type="text" class="form-control form-control-sm" name="cumcv" onChange="value = hcumcv.value" readonly/>
+</div></div>
+</div></div>
+<hr/></div> <!-- End of Comulative -->
+
+<div class="col-12"><button type="button" class="btn btn-light float-end" onclick="doReset(document.Cumulative, 1, 16); doReset(document.Cumulative, 18, 19); doReset(document.Cumulative, 20, 21); doReset(document.Cumulative, 22, 23)">Reset</button></div>
+    
+</form><hr/><!-- End of Comulative Settings -->
+
+
+
+<!-- Control Chart Settings Card -->
+<h5>Control Chart Settings</h5>
+
+<form name="control1" class="row g-3">
+<div class="col-md-6"><label class="form-label">Control Mean</label>
+<input type="text" class="form-control form-control-s" name="xmean"/>
+</div>
+<div class="col-md-6"><label class="form-label">Control Standard Deviation</label>
+<input type="text" class="form-control form-control-s" name="standev"/>
+</div>
+<div class="col-12"><label class="form-label">Control Limits (up to 3)</label>
+<div class="row g-2">
+<div class="col-4"><input type="text" class="form-control form-control-s" name="limit1" placeholder="Limit 1"/>
+</div>
+<div class="col-4"><input type="text" class="form-control form-control-s" name="limit2" placeholder="Limit 2"/>
+</div>
+<div class="col-4"><input type="text" class="form-control form-control-s" name="limit3" placeholder="Limit 3"/>
+</div>
+</div>
+</div>
+    
+<div class="col-md-6"><label class="form-label">Number of Values (X axis)</label>
+<input type="text" class="form-control" name="num_vals"/>
+</div>
+<div class="col-md-6">
+<div class="form-check mt-4">
+<input type="checkbox" class="form-check-input" name="addpoints" value="1" checked/>
+<label class="form-check-label">Plot provided data points</label>
+</div>                        
+<div class="form-check">
+<input type="checkbox" class="form-check-input" name="large" value="1"/>
+<label class="form-check-label">Create large chart (landscape - Beta)</label>
+</div>
+</div>
+    
+<div class="col-12"><button type="button" class="btn btn-lg btn3d btn-success w-100" onclick="create_chart()">Create Chart</button></div>
+    
+</form> <hr/> <!-- End of control1 form -->
+
+<!-- QC Violations section -->
+<div id="violation-summary" class="card mb-4" style="display: none;">
+<div class="card-header">
+<h5 class="card-title mb-0">QC Violations Summary</h5>
+</div>
+<div class="card-body">
+<div id="violation-stats"></div><div id="violation-details"></div>
+</div>
+</div> <!-- End of violations -->
+
+<!-- Chart section as a separate card -->
+<div id="chart-section" class="card mt-4">
+<div class="card-header"><h5 class="card-title mb-0">Control Chart</h5></div>
+<div class="card-body">
+<div style="position: relative; height: auto"><canvas id="controlChart"></canvas></div>
+</div>
+</div><!-- End of chart -->
+
+<div class="mt-3 text-end">
+<div class="btn-group">
+<button type="button" class="btn btn-secondary" onclick="printPage()">
+<i class="bi bi-printer"></i> Print All
+</button>
+<button type="button" class="btn btn-secondary" onclick="printChartOnly()">
+<i class="bi bi-printer"></i> Print Chart Only
+</button>
+<button type="button" class="btn btn-secondary" onclick="exportPDF()">
+<i class="bi bi-file-pdf"></i> Save as PDF
+</button>
+</div>
+</div> <!-- End of button print -->
+
+<ul class="nav nav-pills nav-justified bg-body-secondary">
+  <li class="nav-item">
+<a class="nav-link rounded-0 border border-dark-subtle" id="ilutrasi-tab" data-bs-toggle="list" href="#ilutrasi" role="tab" aria-controls="list-profile"><i class="bi bi-file-earmark-text-fill"></i>Ilustrasi</a>
+  </li>  
+  <li class="nav-item">
+<a class="nav-link active rounded-0 border border-dark-subtle" id="keterangan-tab" data-bs-toggle="list" href="#keterangan" role="tab" aria-controls="list-profile"><i class="bi bi-file-earmark-text-fill"></i> Keterangan</a>
+  </li>
+</ul>
+
+<div class="tab-content py-3 mt-3" id="nav-tabContent">
+<div class="tab-pane fade" id="ilutrasi" role="tabpanel" aria-labelledby="ilutrasi-tab">
+<div class="separator" style="clear: both;"><a href="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvToP2pMF7Ol6Q_OKQMJ9wNG5KVmp0zs3b3UQkHjtus-QRrz1tyMS-IDN55dnI-JsYnl_A8cRxs_dPhswSzmpADCWxYMm1f2fnxT-U4SYdrzemqaMxPSTjf0-x32PwZrEpBvz7efN8x2s_aNBD2ZQHTo_cKyAkMZcl539xLOKWPw_8n_cLlzEne8Rym0M/s1600/Westgard_Rules_Decision_Tree.png" style="display: block; padding: 1em 0; text-align: center; "><img alt="" border="0" data-original-height="377" data-original-width="662" src="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEgvToP2pMF7Ol6Q_OKQMJ9wNG5KVmp0zs3b3UQkHjtus-QRrz1tyMS-IDN55dnI-JsYnl_A8cRxs_dPhswSzmpADCWxYMm1f2fnxT-U4SYdrzemqaMxPSTjf0-x32PwZrEpBvz7efN8x2s_aNBD2ZQHTo_cKyAkMZcl539xLOKWPw_8n_cLlzEne8Rym0M/s1600/Westgard_Rules_Decision_Tree.png"/></a></div>
+</div>
+
+<div class="tab-pane fade show active" id="keterangan" role="tabpanel" aria-labelledby="keterangan-tab">
+<h5>Penjelasan Multirule QC dengan Analogi Sederhana</h5><br/>
+<b>Bayangkan seperti orang tua yang membuat aturan untuk anaknya yang suka keluar malam. Aturannya bisa seperti ini:</b>
+<ul><li>Sekali pulang lebih dari jam 3 pagi = Masalah SANGAT SERIUS (seperti pelanggaran 3SD - perlu tindakan segera)
+</li><li>Dua kali pulang lebih dari jam 2 pagi = Masalah SERIUS (seperti pelanggaran 2SD berturut-turut - perlu perhatian khusus)
+</li><li>Empat kali pulang lebih dari jam 1 pagi = PERINGATAN (seperti tren yang menunjukkan penyimpangan sistematis - perlu pengawasan)</li></ul>
+
+<b>Ini mirip dengan sistem Westgard Rules di laboratorium:</b>
+<ul><li>13s = Satu hasil melebihi 3SD (seperti pulang jam 3 pagi) → Hentikan pengujian &amp; investigasi
+</li><li>22s = Dua hasil berturutan melebihi 2SD (seperti 2x pulang jam 2 pagi) → Periksa kesalahan sistematis
+</li><li>41s = Empat hasil berturutan melebihi 1SD (seperti 4x pulang jam 1 pagi) → Waspadai tren/pergeseran</li></ul>
+
+Multirule QC adalah sistem kontrol kualitas yang menggunakan kombinasi beberapa aturan keputusan untuk menentukan apakah suatu pengujian laboratorium dianggap terkendali atau tidak. Berbeda dengan single-rule QC yang hanya menggunakan satu kriteria, multirule menggunakan beberapa kriteria sekaligus.<br/><br/>
+
+Komponen Utama Westgard Multirule yaitu menggunakan 5 aturan kontrol berbeda. Biasanya diterapkan dengan 2 atau 4 pengukuran kontrol per pengujian. Cocok untuk situasi dimana dua bahan kontrol berbeda diukur 1 atau 2 kali per bahan dan umum digunakan dalam aplikasi kimia klinik<br/><br/>
+
+Notasi dalam Aturan Westgard, menggunakan singkatan untuk kriteria keputusan, contoh: 1<sub>2s</sub> berarti 1 pengukuran kontrol melebihi batas kontrol <sub>2s</sub>. Kombinasi aturan ditandai dengan garis miring (/), contoh: 1<sub>3s</sub>/2<sub>2s</sub><br/><br/>
+
+<b>Aturan Dasar Westgard:</b><br/>
+
+<ol><li>Aturan 1<sub>3s</sub> (Pelanggaran Serius), jika satu hasil pengukuran melewati batas 3SD (atas atau bawah). TINDAKAN: Hentikan pengujian segera &amp; lakukan investigasi, seperti "rem darurat" - harus berhenti seketika.
+
+</li><li>Aturan 1<sub>2s</sub> (Peringatan), jika satu hasil melewati batas 2SD (atas atau bawah). TINDAKAN: Ini peringatan, perlu perhatian khusus, seperti "lampu kuning" - hati-hati dan waspada
+
+</li><li>Aturan 2<sub>2s</sub> (Kesalahan Sistematis), jika dua hasil berturutan melewati batas 2SD yang sama. TINDAKAN: Periksa kemungkinan kesalahan sistematis, seperti "dua kali kesalahan yang sama" - ada masalah sistematis
+
+</li><li>Aturan R<sub>4s</sub> (Kesalahan Random), satu hasil di atas +2SD dan satu hasil di bawah -2SD dalam satu pengujian. TINDAKAN: Periksa kesalahan acak/random, seperti "hasil yang terlalu bervariasi" dalam satu pengujian
+
+</li><li>Aturan 4<sub>1s</sub> (Pergeseran), empat hasil berturutan melewati batas 1SD yang sama. TINDAKAN: Periksa kemungkinan pergeseran sistematis, seperti "tren yang konsisten" - ada pergeseran bertahap</li>
+
+<b>Aturan Tambahan untuk Pola:</b><br/>
+
+<li>Aturan <sub>X</sub> (Pola Satu Sisi)
+<ul><li>10<sub>x</sub>: 10 hasil berturutan di satu sisi mean
+</li><li>8<sub>x</sub>: 8 hasil berturutan di satu sisi mean
+</li><li>12<sub>x</sub>: 12 hasil berturutan di satu sisi mean
+</li><li>TINDAKAN: Periksa bias sistematis</li></ul></li>
+
+<b>Aturan untuk 3 Bahan Kontrol:</b>
+
+<li>Aturan 2 of 3<sub>2s</sub>, 2 dari 3 hasil melewati batas 2SD yang sama. TINDAKAN: Periksa kesalahan sistematis
+</li><li>Aturan 3<sub>1s</sub>, 3 hasil berturutan melewati batas 1SD yang sama. TINDAKAN: Periksa pergeseran sistematis
+</li><li>Aturan 6<sub>x</sub> / 9<sub>x</sub>, 6 atau 9 hasil berturutan di satu sisi mean. TINDAKAN: Periksa bias
+</li><li>Aturan 7<sub>T</sub> (Tren), 7 hasil menunjukkan tren naik atau turun. TINDAKAN: Periksa pergeseran bertahap</li></ol>
+
+<b>Catatan Penting:</b>
+Setiap aturan dirancang untuk mendeteksi jenis kesalahan tertentu. Kombinasi aturan memberikan deteksi error yang lebih baik. Pilihan aturan bisa disesuaikan dengan jumlah bahan kontrol yang digunakan<br/><br/>
+  
+<h5 class='mb-3 text-uppercase'>Literatur</h5>
+<div class='alert alert-light d-flex align-items-center rounded-0'>
+<picture style='max-width:50px;'><img class="pe-2 border-end img-fluid" alt='archive' src='https://media.licdn.com/dms/image/v2/C4D0BAQGz3HPxJ7luXw/company-logo_200_200/company-logo_200_200/0/1630476202328/westgard_qc_logo?e=2147483647&v=beta&t=r2g7C4oNftJ96VMGCdBRJqNBBmnHWrP9JQ4iEfIs0vA'/></picture><i class="ps-2 small text-start text-break"> Westgard Rules | Multirules by James Westgard - Westgard QC. (n.d.). https://westgard.com/westgard-rules.html</i> 
+</div> 
+
+</div></div> 
+<script>
+//    Medical Laboratory Calculator. A collection of simple JavaScript programs
+//    Copyright (C) 2024 sodiyc@gmail.com
+//
+//    This program is free software: you can redistribute it and/or modify
+//    it under the terms of the GNU General Public License as published by
+//    the Free Software Foundation, either version 3 of the License, or
+//    (at your option) any later version.
+//
+//    This program is distributed in the hope that it will be useful,
+//    but WITHOUT ANY WARRANTY; without even the implied warranty of
+//    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+//    GNU General Public License for more details.
+//
+//    You should have received a copy of the GNU General Public License
+//    along with this program.  If not, see <https://www.gnu.org/licenses/>.
+//
+
+//Written by Sodikin Kurniawan, Indonesia  
+  
+// Where in the form do they start
+start_elems = 0;
+// How many elements should we check
+num_elems = 40;
+
+// How many elements in the form are active...
+total_n = 0;
+
+// Debugging
+function showElements(theForm) {
+    str = "Form Elements of form " + theForm.name + ": \n";
+    for (i = 0; i < theForm.length; i++) {
+        str += i + ". " + theForm.elements[i].name + " = " + theForm.elements[i].value + "\n";
+    }
+    alert(str)
+}
+
+function doReset(theForm, start, end) {
+    for (i = start; i < end; i++) {
+        theForm.elements[i].value = '';
+    }
+}
+
+function calcLimit(xmean, standev, limit) {
+    xmean = parseFloat(document.control1.xmean.value);
+    standev = parseFloat(document.control1.standev.value);
+    limit = parseFloat(document.control1.limit.value);
+    lower = xmean - (limit * standev)
+    upper = xmean + (limit * standev)
+    lowersub = 100 * lower
+    uppersub = 100 * upper
+    lowertot = Math.round(lowersub)
+    uppertot = Math.round(uppersub)
+    lowergtot = lowertot / 100
+    uppergtot = uppertot / 100
+    document.control1.LowerLimit.value = lowergtot
+    document.control1.UpperLimit.value = uppergtot
+}
+
+function loadDefaults(type = 'normal') {
+// Baseline: mean = 200, SD = 5
+const datasets = {
+    // Normal data - no violations
+    'normal': [200, 201, 199, 202, 198, 201, 200, 199, 202, 198],
+
+    // 13s: >mean±3SD (>215 or <185)
+    '13s': [200, 201, 199, 202, 198, 217, 200, 199, 202, 198],
+
+    // 12s: >mean±2SD (>210 or <190)
+    '12s': [200, 201, 199, 202, 212, 201, 200, 199, 202, 198],
+
+    // 22s: 2 consecutive >mean±2SD
+    '22s': [200, 201, 199, 212, 213, 201, 200, 199, 202, 198],
+
+    // R4s: Consecutive points difference >4SD
+    'R4s': [200, 201, 199, 202, 213, 187, 200, 199, 202, 198],
+
+    // 41s: 4 consecutive >mean±1SD (>205 or <195)
+    '41s': [200, 201, 199, 207, 207, 207, 207, 199, 202, 198],
+
+    // 10x: 10 consecutive same side
+    '10x': [203, 202, 204, 203, 202, 205, 203, 204, 202, 203],
+
+    // 8x: 8 consecutive same side
+    '8x': [203, 202, 204, 203, 202, 205, 203, 204, 198, 199],
+
+    // 12x: 12 consecutive same side
+    '12x': [203, 202, 204, 203, 202, 205, 203, 204, 202, 203, 202, 204],
+
+    // 2of32s: 2 of 3 >mean±2SD
+    '2of32s': [200, 212, 199, 213, 201, 200, 199, 202, 198],
+
+    // 31s: 3 consecutive >mean±1SD
+    '31s': [200, 207, 207, 207, 201, 200, 199, 202, 198],
+
+    // 6x: 6 consecutive same side
+    '6x': [203, 202, 204, 203, 202, 203, 198, 199, 200],
+
+    // 9x: 9 consecutive same side
+    '9x': [203, 202, 204, 203, 202, 203, 204, 202, 203, 198],
+
+    // 7T: 7 consecutive trending
+    '7T': [200, 201, 202, 203, 204, 205, 206, 199, 198, 197]
+};
+    // Get selected dataset
+    const selectedData = datasets[type];
+    const num = selectedData.length;
+
+    // Load the data
+    for (let i = 0; i < num; i++) {
+        document.CALCMEAN.elements[i].value = selectedData[i];
+    }
+
+    // Clear remaining fields
+    for (let i = num; i < 40; i++) {
+        document.CALCMEAN.elements[i].value = '';
+    }
+
+    // Violation descriptions with clear explanations
+    // Violation descriptions with clear explanations
+    const descriptions = {
+        normal: {
+            title: "Normal Control Data",
+            desc: "Stable measurements centered around mean (200) with normal variation. No control rule violations."
+        },
+        '13s': {
+            title: "13s Rule Violation",
+            desc: "Single point exceeding 3 standard deviations (Value 245 at position 6). This indicates a significant out-of-control condition."
+        },
+        '12s': {
+            title: "12s Rule Violation (Warning)",
+            desc: "Single point exceeding 2 standard deviations (Value 220 at position 5). Used as a warning to trigger inspection."
+        },
+        '22s': {
+            title: "22s Rule Violation",
+            desc: "Two consecutive points exceeding 2 standard deviations (Values 225, 228 at positions 4-5). Indicates systematic error."
+        },
+        'R4s': {
+            title: "R4s Rule Violation",
+            desc: "Two consecutive points with range exceeding 4 standard deviations (Values 245 to 155 at positions 5-6). Shows high instability."
+        },
+        '41s': {
+            title: "41s Rule Violation",
+            desc: "Four consecutive points exceeding 1 standard deviation (Values 215-215 at positions 4-7). Shows systematic shift."
+        },
+        '10x': {
+            title: "10x Rule Violation",
+            desc: "Ten consecutive points on same side of mean (First 10 values all above mean). Indicates sustained systematic error."
+        },
+        '8x': {
+            title: "8x Rule Violation",
+            desc: "Eight consecutive points on same side of mean (First 8 values above mean). Modified rule for N=4 control materials."
+        },
+        '12x': {
+            title: "12x Rule Violation",
+            desc: "Twelve consecutive points on same side of mean (First 12 values above mean). Extended monitoring of systematic error."
+        },
+        '2of32s': {
+            title: "2 of 32s Rule Violation",
+            desc: "Two out of three consecutive points exceeding 2SD (Values 225, 228 at positions 3,5). Used with three control materials."
+        },
+        '31s': {
+            title: "31s Rule Violation",
+            desc: "Three consecutive points exceeding 1SD (Values 215, 214, 213 at positions 2-4). Shows gradual shift in control."
+        },
+        '6x': {
+            title: "6x Rule Violation",
+            desc: "Six consecutive points on same side of mean (First 6 values above mean). Used with three control materials."
+        },
+        '9x': {
+            title: "9x Rule Violation",
+            desc: "Nine consecutive points on same side of mean (First 9 values above mean). Extended rule for three control materials."
+        },
+        '7T': {
+            title: "7T Rule Violation",
+            desc: "Seven consecutive points trending up/down (Values 200-218 trending up at positions 1-7). Shows consistent trend."
+        }
+    };
+    
+    
+// Enhanced QC rule definitions with titles and descriptions
+const qcRuleDefinitions = {
+    '13s': {
+        title: '1₃ₛ Rule - Single Point ±3SD Violation',
+        description: 'Single point exceeding mean ±3SD (>215 or <185). Immediate rejection.',
+        severity: 'Critical',
+        action: 'Stop testing immediately'
+    },
+    '12s': {
+        title: '1₂ₛ Rule - Single Point ±2SD Warning',
+        description: 'Single point exceeding mean ±2SD (>210 or <190). Warning - inspect data.',
+        severity: 'Warning',
+        action: 'Review and monitor'
+    },
+    '22s': {
+        title: '2₂ₛ Rule - Two Consecutive ±2SD',
+        description: 'Two consecutive points exceeding same mean ±2SD limit.',
+        severity: 'High',
+        action: 'Investigate systematic error'
+    },
+    'R4s': {
+        title: 'R₄ₛ Rule - Range >4SD Within Run',
+        description: 'One point >mean+2SD followed by point <mean-2SD (or vice versa) within run.',
+        severity: 'High',
+        action: 'Check for random error'
+    },
+    '41s': {
+        title: '4₁ₛ Rule - Four Consecutive ±1SD',
+        description: 'Four consecutive points exceeding same mean ±1SD limit.',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '10x': {
+        title: '10ₓ Rule - Ten Consecutive Same Side',
+        description: 'Ten consecutive points on same side of mean.',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '8x': {
+        title: '8ₓ Rule - Eight Consecutive (N=4)',
+        description: 'Eight consecutive points on same side of mean (N=4).',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '12x': {
+        title: '12ₓ Rule - Twelve Consecutive (N=4)',
+        description: 'Twelve consecutive points on same side of mean (N=4).',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '2of32s': {
+        title: '2 of 3₂ₛ Rule - Two of Three ±2SD (N=3)',
+        description: 'Two out of three consecutive points exceeding mean ±2SD (N=3).',
+        severity: 'High',
+        action: 'Investigate systematic error'
+    },
+    '31s': {
+        title: '3₁ₛ Rule - Three Consecutive ±1SD (N=3)',
+        description: 'Three consecutive points exceeding mean ±1SD (N=3).',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '6x': {
+        title: '6ₓ Rule - Six Consecutive (N=3)',
+        description: 'Six consecutive points on same side of mean (N=3).',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '9x': {
+        title: '9ₓ Rule - Nine Consecutive (N=3)',
+        description: 'Nine consecutive points on same side of mean (N=3).',
+        severity: 'High',
+        action: 'Check for systematic shift'
+    },
+    '7T': {
+        title: '7ₜ Rule - Seven Point Trend',
+        description: 'Seven consecutive points trending in same direction.',
+        severity: 'High',
+        action: 'Check for trending pattern'
+    }
+};
+
+// Helper function to get rule title
+function getRuleTitle(rule) {
+    return qcRuleDefinitions[rule]?.title || rule;
+}
+
+// Helper function to get rule description
+function getRuleDescription(rule) {
+    return qcRuleDefinitions[rule]?.description || rule;
+}
+
+// Helper function to get rule severity and action
+function getRuleSeverity(rule) {
+    const ruleInfo = qcRuleDefinitions[rule] || qcRuleDefinitions.default;
+    return {
+        severity: ruleInfo.severity,
+        action: ruleInfo.action,
+        class: ruleInfo.severity === 'Warning' ? 'alert-warning' : 'alert-danger'
+    };
+}
+
+// Example usage in notification:
+function formatViolationMessage(rule, points) {
+    const ruleInfo = qcRuleDefinitions[rule];
+    return `
+        <div class="violation-item">
+            <h5>${ruleInfo.title}</h5>
+            <p>${ruleInfo.description}</p>
+            <p><strong>Severity:</strong> ${ruleInfo.severity}</p>
+            <p><strong>Action Required:</strong> ${ruleInfo.action}</p>
+            <p><strong>Points Involved:</strong> ${points.join(', ')}</p>
+        </div>
+    `;
+}
+
+    // Calculate statistics
+    const mean = selectedData.reduce((a, b) => a + b, 0) / selectedData.length;
+    const sd = Math.sqrt(selectedData.reduce((a, b) => a + Math.pow(b - mean, 2), 0) / (selectedData.length - 1));
+
+    // Update notification area
+    const notificationArea = document.getElementById('notification-area');
+    const notificationTitle = notificationArea.querySelector('.notification-title');
+    const notificationStats = notificationArea.querySelector('.notification-stats');
+    const notificationDesc = notificationArea.querySelector('.notification-description');
+    const notificationSteps = notificationArea.querySelector('.notification-steps');
+
+    // Set notification content
+    notificationTitle.innerHTML = descriptions[type].title;
+    notificationStats.innerHTML = `
+        <strong>Statistics:</strong><br>
+        Mean: ${mean.toFixed(2)}<br>
+        Standard Deviation: ${sd.toFixed(2)}
+    `;
+    notificationDesc.innerHTML = `
+        <strong>Description:</strong><br>
+        ${descriptions[type].desc}
+    `;
+    notificationSteps.innerHTML = `
+        <strong>Next Steps:</strong><br>
+        1. Click 'Calculate' buttons to compute current statistics<br>
+        2. Set control limits (recommended: 1, 2, and 3 SD)<br>
+        3. Set number of values on X axis (20 for this example)<br>
+        4. Create chart to visualize the violation pattern
+    `;
+
+    // Show notification
+    notificationArea.style.display = 'block';
+    notificationArea.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+    return true;
+}
+function checkRuleViolation(value, mean, sd, rule, previousValues = []) {
+    switch (rule) {
+        case '13s':
+            return Math.abs(value - mean) > 3 * sd;
+
+        case '12s':
+            return Math.abs(value - mean) > 2 * sd;
+
+        case '22s':
+            // Check for two consecutive points exceeding the same side of 2SD
+            if (previousValues.length < 2) return false;
+            return (previousValues[previousValues.length - 1] > mean + 2 * sd &&
+                    value > mean + 2 * sd) ||
+                   (previousValues[previousValues.length - 1] < mean - 2 * sd &&
+                    value < mean - 2 * sd);
+
+        case 'R4s':
+            // Check for 1 measurement exceeding mean + 2SD and another exceeding mean - 2SD
+            if (previousValues.length < 1) return false;
+            return (value > mean + 2 * sd && previousValues.some(v => v < mean - 2 * sd)) ||
+                   (value < mean - 2 * sd && previousValues.some(v => v > mean + 2 * sd));
+
+        case '41s':
+            // Check for four consecutive points exceeding mean ± 1SD
+            if (previousValues.length < 3) return false;
+            const fourPoints = [previousValues[previousValues.length - 3], 
+                                previousValues[previousValues.length - 2], 
+                                previousValues[previousValues.length - 1], 
+                                value];
+            return fourPoints.every(v => v > mean + sd) || fourPoints.every(v => v < mean - sd);
+
+        case '10x':
+            // Check for 10 consecutive points on one side of the mean
+            return previousValues.length >= 9 && previousValues.slice(-10).every(v => v > mean) ||
+                   previousValues.length >= 9 && previousValues.slice(-10).every(v => v < mean);
+
+        case '8x':
+            // Check for 8 consecutive points on one side of the mean
+            return previousValues.length >= 7 && previousValues.slice(-8).every(v => v > mean) ||
+                   previousValues.length >= 7 && previousValues.slice(-8).every(v => v < mean);
+
+        case '12x':
+            // Check for 12 consecutive points on one side of the mean
+            return previousValues.length >= 11 && previousValues.slice(-12).every(v => v > mean) ||
+                   previousValues.length >= 11 && previousValues.slice(-12).every(v => v < mean);
+
+        case '2of32s':
+            // Check for 2 out of 3 points exceeding ±2SD
+            if (previousValues.length < 2) return false;
+            return previousValues.slice(-3).filter(v => Math.abs(v - mean) > 2 * sd).length >= 2;
+
+        case '31s':
+            // Check for 3 consecutive points exceeding mean ± 1SD
+            if (previousValues.length < 2) return false;
+            return (previousValues[previousValues.length - 1] > mean + sd &&
+                    previousValues[previousValues.length - 2] > mean + sd &&
+                    value > mean + sd) ||
+                   (previousValues[previousValues.length - 1] < mean - sd &&
+                    previousValues[previousValues.length - 2] < mean - sd &&
+                    value < mean - sd);
+
+        case '6x':
+            // Check for 6 consecutive points on one side of the mean
+            return previousValues.length >= 5 && previousValues.slice(-6).every(v => v > mean) ||
+                   previousValues.length >= 5 && previousValues.slice(-6).every(v => v < mean);
+
+        case '9x':
+            // Check for 9 consecutive points on one side of the mean
+            return previousValues.length >= 8 && previousValues.slice(-9).every(v => v > mean) ||
+                   previousValues.length >= 8 && previousValues.slice(-9).every(v => v < mean);
+
+        case '7T':
+            // Check for 7 consecutive points trending in the same direction
+            if (previousValues.length < 6) return false;
+            const trends = previousValues.slice(-7);
+            return trends.every((v, i, arr) => i === 0 || (v - arr[i - 1]) > 0) || // Increasing
+                   trends.every((v, i, arr) => i === 0 || (v - arr[i - 1]) < 0); // Decreasing
+
+        default:
+            return false;
+    }
+}
+
+function calcMean(CALCMEAN) {
+    total_n = 0;
+    sub_total = 0.0;
+    // Run through all the input, add those that have valid values
+    for (i = start_elems; i < num_elems; i++) {
+        if (parseFloat(document.CALCMEAN.elements[i].value) >= 0) {
+            sub_total += parseFloat(document.CALCMEAN.elements[i].value);
+            total_n++;
+        }
+    }
+    // Do the math
+    x = sub_total / total_n;
+    y = Math.round(100 * x)
+    z = y / 100
+    // Save the values
+    document.CALCMEAN.mean.value = z
+    document.CALCMEAN.hmean.value = z
+    document.control1.xmean.value = z
+}
+
+function calcStanDev() {
+    total_n = 0;
+    sub_total = 0.0;
+
+    // Need to get the mean
+    for (i = start_elems; i < num_elems; i++) {
+        if (parseFloat(document.CALCMEAN.elements[i].value) >= 0) {
+            sub_total += parseFloat(document.CALCMEAN.elements[i].value);
+            total_n++;
+        }
+    }
+    x = sub_total / total_n;
+
+    // Now the the SD
+    xi = 0.0;
+    for (i = start_elems; i < num_elems; i++) {
+        if (parseFloat(document.CALCMEAN.elements[i].value) >= 0) {
+            xi += Math.pow((document.CALCMEAN.elements[i].value - x), 2);
+        }
+    }
+    sub = xi / (total_n - 1);
+    total = 100 * Math.sqrt(sub);
+    gtotal = Math.round(total);
+    grandtotal = gtotal / 100;
+
+    // Save the values
+    document.CALCMEAN.StanDev.value = grandtotal
+    document.CALCMEAN.hStanDev.value = grandtotal
+    document.control1.standev.value = grandtotal
+}
+
+function calcCV() {
+    total_n = 0;
+    sub_total = 0.0;
+    xi = 0.0;
+    // Need to get the mean
+    for (i = start_elems; i < num_elems; i++) {
+        if (parseFloat(document.CALCMEAN.elements[i].value) >= 0) {
+            sub_total += parseFloat(document.CALCMEAN.elements[i].value);
+            // Keep track of x^2 also
+            xi += Math.pow(document.CALCMEAN.elements[i].value, 2);
+            total_n++;
+        }
+    }
+    mean = sub_total / total_n;
+    sum = sub_total;
+
+    xii = Math.pow(sum, 2);
+    n = total_n;
+    sub = (n * xi - xii) / (n * (n - 1))
+    standev = Math.sqrt(sub)
+    cv = (standev / mean) * 100 * 100
+    cvsub = Math.round(cv)
+    cvfinal = cvsub / 100
+
+    // Save the values
+    document.Cumulative.n2.value = n
+    document.Cumulative.si2.value = xi
+    document.Cumulative.s2.value = sum
+    document.CALCMEAN.hCV.value = cvfinal
+    document.CALCMEAN.CV.value = cvfinal
+}
+
+function getTotal() {
+    n1 = parseFloat(document.Cumulative.n1.value);
+    n2 = parseFloat(document.Cumulative.n2.value);
+    s1 = parseFloat(document.Cumulative.s1.value);
+    s2 = parseFloat(document.Cumulative.s2.value);
+    si1 = parseFloat(document.Cumulative.si1.value);
+    si2 = parseFloat(document.Cumulative.si2.value);
+    n3 = n1 + n2;
+    s3 = s1 + s2;
+    si3 = si1 + si2;
+
+    // Save the values
+    document.Cumulative.hn3.value = n3;
+    document.Cumulative.hs3.value = s3;
+    document.Cumulative.hsi3.value = si3;
+    document.Cumulative.n3.value = n3;
+    document.Cumulative.s3.value = s3;
+    document.Cumulative.si3.value = si3;
+}
+
+function calcCumStanDev2() {
+    getTotal()
+    n3 = parseFloat(document.Cumulative.n3.value);
+    s3 = parseFloat(document.Cumulative.s3.value);
+    si3 = parseFloat(document.Cumulative.si3.value);
+    s4 = Math.pow(s3, 2);
+    sb = (n3 * si3) - s4
+    sb2 = n3 * (n3 - 1);
+    sub = sb / sb2;
+    subsub = Math.sqrt(sub);
+    subtotal = Math.round(100 * subsub);
+    grandtotal = subtotal / 100;
+
+    // Save the values
+    document.Cumulative.hn3.value = n3;
+    document.Cumulative.hs3.value = s3;
+    document.Cumulative.hsi3.value = si3;
+    document.Cumulative.n3.value = n3;
+    document.Cumulative.s3.value = s3;
+    document.Cumulative.si3.value = si3;
+
+    document.Cumulative.hcumstandev.value = grandtotal
+    document.Cumulative.cumstandev.value = grandtotal
+
+    document.control1.standev.value = grandtotal
+}
+
+function calcCumMean() {
+    getTotal()
+    n3 = parseFloat(document.Cumulative.n3.value);
+    s3 = parseFloat(document.Cumulative.s3.value);
+    si3 = parseFloat(document.Cumulative.si3.value);
+    sub = s3 / n3
+    subsub = sub * 100
+    subtotal = Math.round(subsub)
+    total = subtotal / 100
+
+    document.Cumulative.hn3.value = n3;
+    document.Cumulative.hs3.value = s3;
+    document.Cumulative.hsi3.value = si3;
+    document.Cumulative.hcummean.value = total;
+
+    document.Cumulative.n3.value = n3;
+    document.Cumulative.s3.value = s3;
+    document.Cumulative.si3.value = si3;
+    document.Cumulative.cummean.value = total;
+
+    document.control1.xmean.value = total
+}
+
+function calcCumCV() {
+    getTotal();
+    calcCumMean();
+    calcCumStanDev2();
+    s = parseFloat(document.Cumulative.cumstandev.value);
+    x = parseFloat(document.Cumulative.cummean.value);
+    sub = s / x
+    subsub = sub * 100 * 100
+    subtotal = Math.round(subsub);
+    total = subtotal / 100;
+
+    document.Cumulative.hcumcv.value = total;
+    document.Cumulative.cumcv.value = total;
+}
+
+function calcBean(Formone, Formtwo) {
+    o = parseFloat(document.calcexp.Formone.value);
+    t = parseFloat(document.calcexp.Formtwo.value);
+    y = (o + t) / 2;
+    document.calcexp.mean.value = y
+}
+// QC Rules Implementation
+class QCRules {
+    constructor(mean, standardDeviation) {
+        this.mean = mean;
+        this.sd = standardDeviation;
+    }
+
+    // Helper method to check if a value exceeds limits
+    exceedsLimit(value, sdMultiplier) {
+        const upperLimit = this.mean + (this.sd * sdMultiplier);
+        const lowerLimit = this.mean - (this.sd * sdMultiplier);
+        return {
+            exceeded: value > upperLimit || value < lowerLimit,
+            direction: value > upperLimit ? 'high' : value < lowerLimit ? 'low' : 'none'
+        };
+    }
+
+    // 13s rule: Single point exceeding 3SD
+    check13s(value) {
+        return Math.abs((value - this.mean) / this.sd) > 3;
+    }
+
+    // 12s rule: Single point exceeding 2SD
+    check12s(value) {
+        return Math.abs((value - this.mean) / this.sd) > 2;
+    }
+
+    // 22s rule: Two consecutive points exceeding same side of 2SD
+    check22s(values) {
+        for (let i = 1; i < values.length; i++) {
+            const current = (values[i] - this.mean) / this.sd;
+            const previous = (values[i - 1] - this.mean) / this.sd;
+            if (Math.abs(current) > 2 && Math.abs(previous) > 2 && 
+                Math.sign(current) === Math.sign(previous)) {
+                return true; // Violation detected
+            }
+        }
+        return false;
+    }
+    
+    // R4s rule: Range between two consecutive points exceeding 4SD
+    checkR4s(values) {
+        if (values.length < 2) return false;
+        for (let i = 1; i < values.length; i++) {
+            const current = (values[i] - this.mean) / this.sd;
+            const previous = (values[i-1] - this.mean) / this.sd;
+            if (Math.abs(current - previous) > 4) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 41s rule: Four consecutive points exceeding same side of 1SD
+    check41s(values) {
+        for (let i = 3; i < values.length; i++) {
+            const fourPoints = values.slice(i - 3, i + 1);
+            const deviations = fourPoints.map(v => (v - this.mean) / this.sd);
+            if (deviations.every(d => d > 1) || deviations.every(d => d < -1)) {
+                return true; // Violation detected
+            }
+        }
+        return false;
+    }
+
+    // Generic method for consecutive points on same side of mean
+    checkConsecutiveSide(values, count) {
+        if (values.length < count) return false;
+        for (let i = count - 1; i < values.length; i++) {
+            const sequence = values.slice(i - count + 1, i + 1);
+            if (sequence.every(v => v > this.mean) || 
+                sequence.every(v => v < this.mean)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 2of32s rule: 2 out of 3 consecutive points exceeding 2SD
+    check2of32s(values) {
+        if (values.length < 3) return false;
+        for (let i = 2; i < values.length; i++) {
+            const threePoints = values.slice(i-2, i+1);
+            const violations = threePoints.filter(v => 
+                Math.abs((v - this.mean) / this.sd) > 2
+            );
+            if (violations.length >= 2) return true;
+        }
+        return false;
+    }
+
+    // 31s rule: 3 consecutive points exceeding same side of 1SD
+    check31s(values) {
+        if (values.length < 3) return false;
+        for (let i = 2; i < values.length; i++) {
+            const threePoints = values.slice(i-2, i+1);
+            const deviations = threePoints.map(v => (v - this.mean) / this.sd);
+            if (deviations.every(d => d > 1) || deviations.every(d => d < -1)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // 7T rule: 7 consecutive points trending up or down
+    check7T(values) {
+        if (values.length < 7) return false;
+        for (let i = 6; i < values.length; i++) {
+            const trend = values.slice(i-6, i+1);
+            let increasing = true;
+            let decreasing = true;
+            
+            for (let j = 1; j < trend.length; j++) {
+                if (trend[j] <= trend[j-1]) increasing = false;
+                if (trend[j] >= trend[j-1]) decreasing = false;
+            }
+            
+            if (increasing || decreasing) return true;
+        }
+        return false;
+    }
+
+    // Method to check all rules
+checkAllRules(values) {
+    const violations = new Set();
+    
+    for (let i = 0; i < values.length; i++) {
+        const currentValue = values[i];
+        const historicalValues = values.slice(0, i + 1);
+        
+        // Check 13s first (highest priority)
+    if (values.some(value => this.check13s(value))) {
+        violations.add('13s');
+        return Array.from(violations); // Stop checking if 13s violation found
+    }
+    
+    // Check 22s next
+    if (this.check22s(values)) {
+        violations.add('22s');
+        return Array.from(violations); // Stop checking if 22s violation found
+    }
+    
+    // Only check 12s if no higher priority violations found
+    if (values.some(value => this.check12s(value))) {
+        violations.add('12s');
+    }
+        
+        if (this.checkR4s(historicalValues)) {
+            violations.add('R4s');
+        }
+        
+        if (this.check41s(historicalValues)) {
+            violations.add('41s');
+        }
+        
+        // Check for other rules
+        if (this.checkConsecutiveSide(historicalValues, 6)) violations.add('6x');
+        if (this.checkConsecutiveSide(historicalValues, 8)) violations.add('8x');
+        if (this.checkConsecutiveSide(historicalValues, 9)) violations.add('9x');
+        if (this.checkConsecutiveSide(historicalValues, 10)) violations.add('10x');
+        if (this.checkConsecutiveSide(historicalValues, 12)) violations.add('12x');
+        if (this.check2of32s(historicalValues)) violations.add('2of32s');
+        if (this.check31s(historicalValues)) violations.add('31s');
+        if (this.check7T(historicalValues)) violations.add('7T');
+    }
+    
+    return Array.from(violations);
+}
+}
+
+// Function to integrate with chart creation
+function updateChartWithViolations(chart, values, mean, sd) {
+    const qcRules = new QCRules(mean, sd);
+    const violations = qcRules.checkAllRules(values);
+    
+    if (violations.length > 0) {
+        // Update chart point styles to highlight violations
+        const dataPoints = chart.data.datasets.find(ds => ds.label === 'Data Points');
+        if (dataPoints) {
+            dataPoints.pointBackgroundColor = values.map((_, index) => {
+                return violations.some(v => isPointInViolation(index, v, values)) ? 
+                    'red' : 'rgba(54, 162, 235, 1)';
+            });
+        }
+        
+        // Add violations to chart title
+        chart.options.plugins.title.text = [
+            'Control Chart',
+            'Violations: ' + violations.join(', ')
+        ];
+        
+        chart.update();
+    }
+}
+
+// Helper function to determine if a point is part of a violation
+// Function to determine if a point is part of a violation
+function isPointInViolation(index, violationType, values, mean, sd) {
+    switch (violationType) {
+        case '13s':
+            const value = values[index];
+            return Math.abs(value - mean) > 3 * sd;
+
+        case '12s':
+            return Math.abs(values[index] - mean) > 2 * sd;
+
+        case '22s':
+            if (index < 1) return false;
+            const current = values[index];
+            const previous = values[index - 1];
+            const upperLimit = mean + 2 * sd;
+            const lowerLimit = mean - 2 * sd;
+            return ((current > upperLimit && previous > upperLimit) || 
+                   (current < lowerLimit && previous < lowerLimit));
+
+        case 'R4s':
+            if (index < 1) return false;
+            const currentDev = Math.abs(values[index] - mean) / sd;
+            const previousDev = Math.abs(values[index - 1] - mean) / sd;
+            return (currentDev + previousDev) >= 4;
+
+        case '41s':
+            if (index < 3) return false;
+            const last4 = values.slice(index - 3, index + 1);
+            const allAbove1s = last4.every(v => v > mean + sd);
+            const allBelow1s = last4.every(v => v < mean - sd);
+            return allAbove1s || allBelow1s;
+
+        case '10x':
+        case '8x':
+        case '12x':
+        case '6x':
+        case '9x':
+            const count = parseInt(violationType.replace('x', ''));
+            if (index < count - 1) return false;
+            const sequence = values.slice(index - count + 1, index + 1);
+            return sequence.every(v => v > mean) || sequence.every(v => v < mean);
+
+        case '2 of 32s':
+            if (index < 2) return false;
+            const last3 = values.slice(index - 2, index + 1);
+            const violations2s = last3.filter(v => Math.abs(v - mean) > 2 * sd);
+            return violations2s.length >= 2;
+
+        case '31s':
+            if (index < 2) return false;
+            const last3points = values.slice(index - 2, index + 1);
+            return last3points.every(v => v > mean + sd) || 
+                   last3points.every(v => v < mean - sd);
+
+        case '7T':
+            if (index < 6) return false;
+            const trend = values.slice(index - 6, index + 1);
+            let increasing = true;
+            let decreasing = true;
+            for (let i = 1; i < trend.length; i++) {
+                if (trend[i] <= trend[i-1]) increasing = false;
+                if (trend[i] >= trend[i-1]) decreasing = false;
+            }
+            return increasing || decreasing;
+
+        default:
+            return false;
+    }
+}
+// Helper Functions for Violation Detection
+
+// Find specific points that violated each rule
+function findViolatingPoints(data, rule, mean, sd) {
+    const points = [];
+    const qcRules = new QCRules(mean, sd);
+    
+    data.forEach((value, index) => {
+        const sequence = data.slice(0, index + 1);
+        let violated = false;
+        
+        switch(rule) {
+            case '13s':
+                violated = Math.abs((value - mean) / sd) > 3;
+                if (violated) points.push(index + 1);
+                break;
+                
+            case '12s':
+                violated = Math.abs((value - mean) / sd) > 2;
+                if (violated) points.push(index + 1);
+                break;
+                
+            case '22s':
+                if (index > 0) {
+                    const prevValue = data[index - 1];
+                    const currentDev = (value - mean) / sd;
+                    const prevDev = (prevValue - mean) / sd;
+                    if (Math.abs(currentDev) > 2 && Math.abs(prevDev) > 2 && 
+                        Math.sign(currentDev) === Math.sign(prevDev)) {
+                        points.push(`${index}-${index + 1}`);
+                    }
+                }
+                break;
+                
+            case 'R4s':
+                if (index > 0) {
+                    const prevValue = data[index - 1];
+                    const currentDev = (value - mean) / sd;
+                    const prevDev = (prevValue - mean) / sd;
+                    if ((currentDev > 2 && prevDev < -2) || 
+                        (currentDev < -2 && prevDev > 2)) {
+                        points.push(`${index}-${index + 1}`);
+                    }
+                }
+                break;
+                
+            case '41s':
+                if (index >= 3) {
+                    const last4 = sequence.slice(-4);
+                    const deviations = last4.map(v => (v - mean) / sd);
+                    if (deviations.every(d => d > 1) || deviations.every(d => d < -1)) {
+                        points.push(`${index - 3}-${index}`);
+                    }
+                }
+                break;
+                
+            case '10x':
+            case '8x':
+            case '12x':
+            case '6x':
+            case '9x':
+                const count = parseInt(rule);
+                if (index >= count - 1) {
+                    const subseq = sequence.slice(-count);
+                    if (subseq.every(v => v > mean) || subseq.every(v => v < mean)) {
+                        points.push(`${index - count + 1}-${index}`);
+                    }
+                }
+                break;
+                
+            case '2of32s':
+                if (index >= 2) {
+                    const last3 = sequence.slice(-3);
+                    const violations = last3.filter(v => Math.abs((v - mean) / sd) > 2);
+                    if (violations.length >= 2) {
+                        points.push(`${index - 2}-${index}`);
+                    }
+                }
+                break;
+                
+            case '7T':
+                if (index >= 6) {
+                    const trend = sequence.slice(-7);
+                    let increasing = true;
+                    let decreasing = true;
+                    for (let i = 1; i < trend.length; i++) {
+                        if (trend[i] <= trend[i-1]) increasing = false;
+                        if (trend[i] >= trend[i-1]) decreasing = false;
+                    }
+                    if (increasing || decreasing) {
+                        points.push(`${index - 6}-${index}`);
+                    }
+                }
+                break;
+        }
+    });
+    
+    return points;
+}
+
+// Get violation severity and recommended actions
+function getViolationSeverity(rule) {
+    const severities = {
+        '13s': {
+            class: 'alert-danger',
+            severity: 'Critical',
+            action: 'STOP TESTING - Immediate investigation required'
+        },
+        '12s': {
+            class: 'alert-warning',
+            severity: 'Warning',
+            action: 'Review QC data and monitor subsequent results'
+        },
+        '22s': {
+            class: 'alert-danger',
+            severity: 'High',
+            action: 'Investigate for systematic error'
+        },
+        'R4s': {
+            class: 'alert-danger',
+            severity: 'High',
+            action: 'Check for random error sources'
+        },
+        '41s': {
+            class: 'alert-danger',
+            severity: 'High',
+            action: 'Investigate systematic error sources'
+        },
+        '10x': {
+            class: 'alert-danger',
+            severity: 'High',
+            action: 'Check for sustained systematic shift'
+        },
+        default: {
+            class: 'alert-danger',
+            severity: 'High',
+            action: 'Investigate and take corrective action'
+        }
+    };
+    return severities[rule] || severities.default;
+}
+
+// Enhanced Notification System
+function updateViolationSummary(dataPoints, mean, sd, violations) {
+    const summaryDiv = document.getElementById('violation-summary');
+    const statsDiv = document.getElementById('violation-stats');
+    const detailsDiv = document.getElementById('violation-details');
+    
+    if (violations.length === 0) {
+        summaryDiv.style.display = 'none';
+        return;
+    }
+    
+    // Calculate statistics
+    const outsideTwo = dataPoints.filter(p => Math.abs((p - mean) / sd) > 2).length;
+    const outsideThree = dataPoints.filter(p => Math.abs((p - mean) / sd) > 3).length;
+    
+    // Update statistics section
+    statsDiv.innerHTML = `
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>Total Violations:</strong> ${violations.length}
+            </div>
+            <div class="col-md-4">
+                <strong>Points >2SD:</strong> ${outsideTwo}
+            </div>
+            <div class="col-md-4">
+                <strong>Points >3SD:</strong> ${outsideThree}
+            </div>
+        </div>
+    `;
+    
+    // Create detailed violation report
+    let violationHTML = '';
+    violations.forEach(rule => {
+        const points = findViolatingPoints(dataPoints, rule, mean, sd);
+        const severity = getViolationSeverity(rule);
+        
+        violationHTML += `
+            <div class="alert ${severity.class} mb-3">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h5 class="mb-0">${rule} Rule Violation</h5>
+                    <span class="badge bg-${severity.class === 'alert-warning' ? 'warning' : 'danger'} text-white">
+                        ${severity.severity}
+                    </span>
+                </div>
+                <p class="mb-2"><strong>Description:</strong> ${getRuleDescription(rule)}</p>
+                <p class="mb-2"><strong>Points Involved:</strong> ${points.join(', ')}</p>
+                <p class="mb-0"><strong>Required Action:</strong> ${severity.action}</p>
+            </div>
+        `;
+    });
+    
+    detailsDiv.innerHTML = `
+        <div class="violation-details">
+            ${violationHTML}
+        </div>
+        <div class="recommendations mt-3">
+            <h6>General Recommendations:</h6>
+            <ul class="list-unstyled">
+                ${violations.includes('13s') ? 
+                    '<li class="text-danger">⚠️ Stop testing immediately and investigate</li>' : ''}
+                ${violations.includes('12s') ? 
+                    '<li class="text-warning">👉 Review recent maintenance records</li>' : ''}
+                ${violations.includes('22s') || violations.includes('41s') ? 
+                    '<li>🔍 Check for systematic error sources</li>' : ''}
+                ${violations.includes('R4s') ? 
+                    '<li>📊 Evaluate instrument precision</li>' : ''}
+                ${violations.some(v => v.includes('x')) ? 
+                    '<li>📈 Review calibration and reagent lot numbers</li>' : ''}
+            </ul>
+        </div>
+    `;
+    
+    summaryDiv.style.display = 'block';
+}
+
+// Function to format multiple violations in tooltip
+function formatViolationsForTooltip(violations) {
+    if (violations.length === 0) return '';
+    
+    return '\n\nViolations:\n' + violations
+        .map(v => {
+            const severity = getViolationSeverity(v);
+            return `${v === '12s' ? '⚠️' : '❌'} ${v}: ${severity.action}`;
+        })
+        .join('\n');
+}
+// Complete chart creation function with QC rules implementation
+function create_chart() {
+    try {
+        // Get chart parameters
+        const mean = parseFloat(document.control1.xmean.value);
+        const sd = parseFloat(document.control1.standev.value);
+        const numVals = parseInt(document.control1.num_vals.value);
+        const limit1 = parseFloat(document.control1.limit1.value);
+        const limit2 = parseFloat(document.control1.limit2.value) || null;
+        const limit3 = parseFloat(document.control1.limit3.value) || null;
+
+        // Validate inputs
+        if (isNaN(mean)) throw new Error("Valid control mean is required");
+        if (isNaN(sd)) throw new Error("Valid standard deviation is required");
+        if (isNaN(limit1)) throw new Error("At least one valid control limit is required");
+        if (isNaN(numVals) || numVals <= 0) throw new Error("Valid number of values is required");
+
+        // Get data points
+        const dataPoints = [];
+        if (document.control1.addpoints.checked) {
+            for (let i = start_elems; i < num_elems; i++) {
+                const value = parseFloat(document.CALCMEAN.elements[i].value);
+                if (!isNaN(value) && value >= 0) {
+                    dataPoints.push(value);
+                }
+            }
+        }
+
+        // Check for QC violations
+        const qcRules = new QCRules(mean, sd);
+        const violations = qcRules.checkAllRules(dataPoints);
+
+        // Create chart configuration
+        const config = {
+            type: 'line',
+            data: {
+                labels: Array.from({length: numVals}, (_, i) => i + 1),
+        datasets: [
+            // Mean line (black solid)
+            {
+                label: 'Mean',
+                data: Array(numVals).fill(mean),
+                borderColor: 'rgb(0, 0, 0)',  // Black
+                borderWidth: 2,
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // +3SD line (red solid)
+            {
+                label: '+3SD',
+                data: Array(numVals).fill(mean + (3 * sd)),
+                borderColor: 'rgb(255, 0, 0)',  // Red
+                borderWidth: 2,
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // -3SD line (red solid)
+            {
+                label: '-3SD',
+                data: Array(numVals).fill(mean - (3 * sd)),
+                borderColor: 'rgb(255, 0, 0)',  // Red
+                borderWidth: 2,
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // +2SD line (yellow dashed)
+            {
+                label: '+2SD',
+                data: Array(numVals).fill(mean + (2 * sd)),
+                borderColor: 'rgb(255, 204, 0)',  // Yellow
+                borderWidth: 2,
+                borderDash: [10, 5],  // Dashed line
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // -2SD line (yellow dashed)
+            {
+                label: '-2SD',
+                data: Array(numVals).fill(mean - (2 * sd)),
+                borderColor: 'rgb(255, 204, 0)',  // Yellow
+                borderWidth: 2,
+                borderDash: [10, 5],  // Dashed line
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // +1SD line (green dotted)
+            {
+                label: '+1SD',
+                data: Array(numVals).fill(mean + (1 * sd)),
+                borderColor: 'rgb(0, 128, 0)',  // Green
+                borderWidth: 2,
+                borderDash: [3, 3],  // Dotted line
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            },
+            // -1SD line (green dotted)
+            {
+                label: '-1SD',
+                data: Array(numVals).fill(mean - (1 * sd)),
+                borderColor: 'rgb(0, 128, 0)',  // Green
+                borderWidth: 2,
+                borderDash: [3, 3],  // Dotted line
+                fill: false,
+                pointStyle: false,
+                tension: 0
+            }
+        ]
+    },
+            options: {
+        responsive: true,
+        maintainAspectRatio: !document.control1.large.checked,
+        plugins: {
+            title: {
+                display: violations.length > 0,
+                text: violations.length > 0 ? 
+                    ['Control Chart', 'Violations: ' + violations.join(', ')] : 
+                    'Control Chart'
+            },
+// Add this to your chart config options:
+tooltip: {
+    callbacks: {
+        label: function(context) {
+            const value = context.raw;
+            const deviation = (value - mean) / sd;
+            let label = `Value: ${value.toFixed(2)}\nDeviation: ${deviation.toFixed(2)}SD`;
+            
+            // Get current data point's index
+            const pointIndex = context.dataIndex;
+            const sequence = dataPoints.slice(0, pointIndex + 1);
+            
+            // Check all possible violations
+            const violations = [];
+            
+            // Single point rules
+            if (Math.abs(deviation) > 3) {
+                violations.push('❌ 13s: Rejection - Out of Control');
+            } 
+            if (Math.abs(deviation) > 2) {
+                violations.push('⚠️ 12s: Warning - Review Data');
+            }
+            
+            // Check for 22s
+            if (pointIndex > 0) {
+                const prevValue = dataPoints[pointIndex - 1];
+                const prevDeviation = (prevValue - mean) / sd;
+                if (Math.abs(deviation) > 2 && Math.abs(prevDeviation) > 2 && 
+                    Math.sign(deviation) === Math.sign(prevDeviation)) {
+                    violations.push('❌ 22s: Rejection - Two consecutive points beyond 2SD');
+                }
+            }
+            
+            // Check for R4s
+            if (pointIndex > 0) {
+                const prevDeviation = (dataPoints[pointIndex - 1] - mean) / sd;
+                if ((deviation > 2 && prevDeviation < -2) || (deviation < -2 && prevDeviation > 2)) {
+                    violations.push('❌ R4s: Rejection - Range exceeds 4SD');
+                }
+            }
+            
+            // Check for 41s
+            if (pointIndex >= 3) {
+                const last4 = sequence.slice(-4).map(v => (v - mean) / sd);
+                if (last4.every(d => d > 1) || last4.every(d => d < -1)) {
+                    violations.push('❌ 41s: Four consecutive beyond 1SD');
+                }
+            }
+            
+            // Check consecutive points
+            const consecutiveRules = [
+                {count: 10, name: '10x'},
+                {count: 8, name: '8x'},
+                {count: 12, name: '12x'},
+                {count: 6, name: '6x'},
+                {count: 9, name: '9x'}
+            ];
+            
+            consecutiveRules.forEach(rule => {
+                if (pointIndex >= rule.count - 1) {
+                    const points = sequence.slice(-rule.count);
+                    if (points.every(v => v > mean) || points.every(v => v < mean)) {
+                        violations.push(`❌ ${rule.name}: ${rule.count} consecutive on same side`);
+                    }
+                }
+            });
+            
+            // Check for 2of32s
+            if (pointIndex >= 2) {
+                const last3 = sequence.slice(-3).map(v => Math.abs((v - mean) / sd) > 2);
+                if (last3.filter(Boolean).length >= 2) {
+                    violations.push('❌ 2of32s: 2 of 3 beyond 2SD');
+                }
+            }
+            
+            // Check for 7T (trend)
+            if (pointIndex >= 6) {
+                const last7 = sequence.slice(-7);
+                let increasing = true;
+                let decreasing = true;
+                for (let i = 1; i < last7.length; i++) {
+                    if (last7[i] <= last7[i-1]) increasing = false;
+                    if (last7[i] >= last7[i-1]) decreasing = false;
+                }
+                if (increasing || decreasing) {
+                    violations.push('❌ 7T: Seven points trending');
+                }
+            }
+            
+            // Add all violations to tooltip
+            if (violations.length > 0) {
+                label += '\n\nViolations:';
+                violations.forEach(v => {
+                    label += '\n' + v;
+                });
+            } 
+                                return label;
+                            }
+                        }
+            },
+            legend: {
+                labels: {
+                    usePointStyle: false,
+                    generateLabels: function(chart) {
+                        const datasets = chart.data.datasets;
+                        return datasets.map((dataset, i) => ({
+                            text: dataset.label,
+                            fillStyle: dataset.borderColor,
+                            strokeStyle: dataset.borderColor,
+                            lineWidth: dataset.borderWidth,
+                            hidden: !chart.isDatasetVisible(i),
+                            lineDash: dataset.borderDash,
+                            index: i
+                        }));
+                    }
+                }
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: false,
+                title: {
+                    display: true,
+                    text: 'Value'
+                }
+            },
+            x: {
+                title: {
+                    display: true,
+                    text: 'Measurement Number'
+                }
+            }
+        }
+    }
+};
+
+        // Add additional control limits if specified
+        if (limit2) {
+            config.data.datasets.push(
+                {
+                    label: `±${limit2}SD`,
+                    data: Array(numVals).fill(mean + (limit2 * sd)),
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 2,
+                    fill: false,
+                    pointStyle: false
+                },
+                {
+                    label: `±${limit2}SD`,
+                    data: Array(numVals).fill(mean - (limit2 * sd)),
+                    borderColor: 'rgba(255, 159, 64, 1)',
+                    borderWidth: 2,
+                    fill: false,
+                    pointStyle: false
+                }
+            );
+        }
+
+        if (limit3) {
+            config.data.datasets.push(
+                {
+                    label: `±${limit3}SD`,
+                    data: Array(numVals).fill(mean + (limit3 * sd)),
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 2,
+                    fill: false,
+                    pointStyle: false
+                },
+                {
+                    label: `±${limit3}SD`,
+                    data: Array(numVals).fill(mean - (limit3 * sd)),
+                    borderColor: 'rgba(153, 102, 255, 1)',
+                    borderWidth: 2,
+                    fill: false,
+                    pointStyle: false
+                }
+            );
+        }
+
+        // Add data points if they exist
+if (dataPoints.length > 0) {
+    config.data.datasets.push({
+        label: 'Data Points',
+        data: dataPoints,
+        borderColor: 'rgba(54, 162, 235, 1)',
+        backgroundColor: dataPoints.map((value) => {
+            const deviation = Math.abs((value - mean) / sd);
+            return deviation > 3 ? 'red' : 
+                   deviation > 2 ? 'orange' : 
+                   'rgba(54, 162, 235, 1)';
+        }),
+        borderWidth: 2,
+        pointRadius: 4,
+        pointHoverRadius: 6,
+        fill: false,
+        showLine: true,
+        tension: 0
+    });
+}
+
+        // Create/update chart
+        const chartCanvas = document.getElementById('controlChart');
+        const existingChart = Chart.getChart(chartCanvas);
+        if (existingChart) {
+            existingChart.destroy();
+        }
+
+        const chart = new Chart(chartCanvas, config);
+
+        // Update violation summary
+        updateViolationSummary(dataPoints, mean, sd, violations);
+
+        return true;
+    } catch (error) {
+        console.error("Error creating chart:", error);
+        alert("Error creating chart: " + error.message);
+        return false;
+    }
+}
+function getRuleDescription(rule) {
+    const descriptions = {
+        '13s': '1 point exceeding 3SD',
+        '12s': '1 point exceeding 2SD (warning)',
+        '22s': '2 consecutive points exceeding 2SD',
+        'R4s': 'Range between points exceeding 4SD',
+        '41s': '4 consecutive points exceeding 1SD',
+        '10x': '10 consecutive points on same side',
+        '8x': '8 consecutive points on same side (N=4)',
+        '12x': '12 consecutive points on same side (N=4)',
+        '2of32s': '2 of 3 points exceeding 2SD (N=3)',
+        '31s': '3 consecutive points exceeding 1SD (N=3)',
+        '6x': '6 consecutive points on same side (N=3)',
+        '9x': '9 consecutive points on same side (N=3)',
+        '7T': '7 points trending up/down'
+    };
+    return descriptions[rule] || rule;
+}
+
+function getViolationTooltip(dataPoint, violations) {
+    let tooltip = `Value: ${dataPoint}`;
+    if (violations.length > 0) {
+        tooltip += `\nViolations: ${violations.join(', ')}`;
+    }
+    return tooltip;
+}
+
+Chart.defaults.plugins.tooltip.callbacks.label = function(context) {
+    const value = context.raw;
+    const violations = window.currentViolations || [];
+    return getViolationTooltip(value, violations);
+};
+
+function updateViolationSummary(dataPoints, mean, sd, violations) {
+    const summaryDiv = document.getElementById('violation-summary');
+    const statsDiv = document.getElementById('violation-stats');
+    const detailsDiv = document.getElementById('violation-details');
+    
+    if (violations.length === 0) {
+        summaryDiv.style.display = 'none';
+        return;
+    }
+    
+    // Calculate statistics
+    const outsideTwo = dataPoints.filter(p => Math.abs((p - mean) / sd) > 2).length;
+    const outsideThree = dataPoints.filter(p => Math.abs((p - mean) / sd) > 3).length;
+    
+    // Update stats
+    statsDiv.innerHTML = `
+        <div class="row mb-3">
+            <div class="col-md-4">
+                <strong>Total Violations:</strong> ${violations.length}
+            </div>
+            <div class="col-md-4">
+                <strong>Points >2SD:</strong> ${outsideTwo}
+            </div>
+            <div class="col-md-4">
+                <strong>Points >3SD:</strong> ${outsideThree}
+            </div>
+        </div>
+    `;
+    
+    // Update details
+    detailsDiv.innerHTML = violations.map(v => `
+        <div class="alert ${v === '12s' ? 'alert-warning' : 'alert-danger'} mb-2">
+            <strong>${v}</strong>: ${v === '12s' ? 
+                'Warning - Review QC data and continue monitoring' : 
+                'Rejection - Investigate systematic error and take corrective action'}
+        </div>
+    `).join('');
+    
+    summaryDiv.style.display = 'block';
+}
+
+// Function to handle mobile detection
+function isMobileDevice() {
+    return (window.innerWidth <= 768);
+}
+
+// Enhanced print function with proper chart handling
+function printPage() {
+    const chartCanvas = document.getElementById('controlChart');
+    if (!chartCanvas) {
+        alert('Please create a chart first');
+        return;
+    }
+
+    const chartInstance = Chart.getChart(chartCanvas);
+    if (!chartInstance) {
+        alert('Chart not properly initialized');
+        return;
+    }
+
+    // Store original chart dimensions and options
+    const originalOptions = {
+        responsive: chartInstance.options.responsive,
+        maintainAspectRatio: chartInstance.options.maintainAspectRatio,
+        height: chartCanvas.style.height,
+        width: chartCanvas.style.width
+    };
+
+    // Prepare for printing
+    chartInstance.options.responsive = true;
+    chartInstance.options.maintainAspectRatio = false;
+    chartCanvas.style.height = isMobileDevice() ? '50vh' : '80vh';
+    chartCanvas.style.width = '100%';
+    chartInstance.resize();
+
+    // Add print-specific styles
+    const style = document.createElement('style');
+    style.textContent = `
+        @media print {
+            body * {
+                visibility: visible !important;
+            }
+            #controlChart {
+                visibility: visible !important;
+                height: ${isMobileDevice() ? '50vh' : '80vh'} !important;
+                width: 100% !important;
+                page-break-inside: avoid !important;
+            }
+            .card {
+                break-inside: avoid;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+
+    // Print after brief delay to ensure chart is rendered
+    setTimeout(() => {
+        window.print();
+
+        // Restore original chart settings
+        chartInstance.options.responsive = originalOptions.responsive;
+        chartInstance.options.maintainAspectRatio = originalOptions.maintainAspectRatio;
+        chartCanvas.style.height = originalOptions.height;
+        chartCanvas.style.width = originalOptions.width;
+        chartInstance.resize();
+
+        // Remove print styles
+        document.head.removeChild(style);
+    }, 300);
+}
+
+// Enhanced print chart only function
+function printChartOnly() {
+    // Get the chart canvas and instance
+    const chartCanvas = document.getElementById('controlChart');
+    if (!chartCanvas) {
+        alert('Please create a chart first');
+        return;
+    }
+
+    const chartInstance = Chart.getChart(chartCanvas);
+    if (!chartInstance) {
+        alert('Chart not properly initialized');
+        return;
+    }
+
+    // Create and append print-specific styles
+    const printStyle = document.createElement('style');
+    printStyle.textContent = `
+        @media print {
+            body * {
+                visibility: hidden;
+            }
+            #chart-section {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                height: 100%;
+                visibility: visible;
+            }
+            #chart-section * {
+                visibility: visible;
+            }
+            #chart-section .btn-group,
+            #chart-section .card-header {
+                display: none;
+            }
+            #controlChart {
+                height: auto !important;
+                width: 100% !important;
+            }
+        }
+    `;
+    document.head.appendChild(printStyle);
+
+    // Store original dimensions and options
+    const originalHeight = chartCanvas.style.height;
+    const originalWidth = chartCanvas.style.width;
+    const originalOptions = {
+        responsive: chartInstance.options.responsive,
+        maintainAspectRatio: chartInstance.options.maintainAspectRatio
+    };
+
+    // Adjust chart for printing
+    chartCanvas.style.height = '100vh';
+    chartCanvas.style.width = '100%';
+    chartInstance.options.responsive = true;
+    chartInstance.options.maintainAspectRatio = false;
+    chartInstance.resize();
+
+    // Print with a slight delay to ensure chart is rendered
+    setTimeout(() => {
+        window.print();
+
+        // Restore original settings
+        chartCanvas.style.height = originalHeight;
+        chartCanvas.style.width = originalWidth;
+        chartInstance.options.responsive = originalOptions.responsive;
+        chartInstance.options.maintainAspectRatio = originalOptions.maintainAspectRatio;
+        chartInstance.resize();
+
+        // Remove print styles
+        document.head.removeChild(printStyle);
+    }, 200);
+}
+
+// PDF export function
+async function exportPDF() {
+    // Create loading indicator
+    const loadingDiv = document.createElement('div');
+    loadingDiv.className = 'position-fixed top-50 start-50 translate-middle p-3 bg-white rounded shadow';
+    loadingDiv.innerHTML = '<div class="spinner-border text-primary" role="status"></div><span class="ms-2">Generating PDF...</span>';
+    document.body.appendChild(loadingDiv);
+
+    try {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF({
+            orientation: 'landscape',
+            unit: 'px',
+            format: 'a4'
+        });
+
+        // Get all cards
+        const cards = document.querySelectorAll('.card');
+        const margin = 20;
+        let currentY = margin;
+
+        for (let i = 0; i < cards.length; i++) {
+            // Create canvas for each card
+            const canvas = await html2canvas(cards[i], {
+                scale: 2,
+                useCORS: true,
+                logging: false,
+                backgroundColor: '#ffffff'
+            });
+
+            // Calculate dimensions
+            const pageWidth = doc.internal.pageSize.getWidth() - (margin * 2);
+            const pageHeight = doc.internal.pageSize.getHeight() - (margin * 2);
+            
+            // Calculate scaled dimensions
+            const aspectRatio = canvas.width / canvas.height;
+            const imgWidth = pageWidth;
+            const imgHeight = imgWidth / aspectRatio;
+
+            // Add new page if needed
+            if (i > 0 && currentY + imgHeight > pageHeight) {
+                doc.addPage();
+                currentY = margin;
+            }
+
+            // Add image to PDF
+            doc.addImage(
+                canvas.toDataURL('image/jpeg', 1.0),
+                'JPEG',
+                margin,
+                currentY,
+                imgWidth,
+                imgHeight
+            );
+
+            currentY += imgHeight + margin;
+        }
+
+        // Save the PDF
+        doc.save('control-chart-report.pdf');
+
+    } catch (error) {
+        console.error('PDF generation failed:', error);
+        alert('Failed to generate PDF. Please try again.');
+    } finally {
+        // Remove loading indicator
+        document.body.removeChild(loadingDiv);
+    }
+}
+</script>
+    
+    
