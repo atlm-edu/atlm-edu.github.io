@@ -989,7 +989,7 @@
                 const validOfficers = group.officers.filter(o => o.name && group.samples > 0);
                 const numOfficers = validOfficers.length;
 
-                // Update repeated JML SAMPLE display on secondary rows & group-end border
+                // Update group-end border & keep JML SAMPLE only on first row
                 group.officers.forEach((officer, idx) => {
                     const rowEl = document.getElementById(`row-${officer.id}`);
                     if (rowEl) {
@@ -997,7 +997,7 @@
                         if (idx > 0) {
                             const samplesCell = rowEl.querySelector('.samples-column');
                             if (samplesCell) {
-                                samplesCell.innerHTML = group.samples > 0 ? `<span class="text-muted">${group.samples}</span>` : '';
+                                samplesCell.innerHTML = '';
                             }
                         }
                     }
@@ -1312,10 +1312,10 @@
 
                     setCell(r, 0, oIdx === 0 ? groupNo : '', cellCenter);
                     setCell(r, 1, oIdx === 0 ? dateFormatted : '', cellCenter);
-                    setCell(r, 2, oIdx === 0 ? group.samples : { f: `C${firstRowNum}`, v: group.samples }, cellCenter);
+                    setCell(r, 2, oIdx === 0 ? group.samples : '', cellCenter);
                     setCell(r, 3, officer.name, cellLeft);
                     setCell(r, 4, officer.percentage, cellCenter, '0');
-                    setCell(r, 5, { f: `${ratePerSample}*E${r}%*C${r}`, v: officer.salary }, cellRight, currencyFormat);
+                    setCell(r, 5, { f: `${ratePerSample}*E${r}%*C${firstRowNum}`, v: officer.salary }, cellRight, currencyFormat);
                     if (oIdx === validOfficers.length - 1) {
                         setCell(r, 6, { f: `SUM(F${firstRowNum}:F${lastRowNum})`, v: group.totalAmount }, cellRight, currencyFormat);
                     } else {
@@ -1510,7 +1510,7 @@
                     leftRows.push([
                         oIdx === 0 ? groupNo : '',
                         oIdx === 0 ? dateFormatted : '',
-                        group.samples,
+                        oIdx === 0 ? group.samples : '',
                         officer.name,
                         Number(officer.percentage.toFixed(2)),
                         Math.round(officer.salary),
@@ -1646,7 +1646,7 @@
                         <tr>
                             <td class="text-center">${oIdx === 0 ? groupNo : ''}</td>
                             <td class="text-center">${oIdx === 0 ? dateFormatted : ''}</td>
-                            <td class="text-center">${group.samples || 0}</td>
+                            <td class="text-center">${oIdx === 0 ? (group.samples || 0) : ''}</td>
                             <td>${officer.name}</td>
                             <td class="text-center">${Math.round(officer.percentage)}</td>
                             <td class="text-end">${formatCurrency(officer.salary)}</td>
