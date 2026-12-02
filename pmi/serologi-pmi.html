@@ -714,13 +714,23 @@
             }).format(amount);
         }
 
-        function formatDate(dateString, format = 'dd mmmm yyyy') {
-            if (!dateString) return '';
+        function parseISODateParts(dateString) {
+            if (!dateString) return null;
+            const match = String(dateString).trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            if (match) {
+                return { year: parseInt(match[1], 10), monthIndex: parseInt(match[2], 10) - 1, dayNum: parseInt(match[3], 10) };
+            }
             const date = new Date(dateString);
-            if (isNaN(date.getTime())) return '';
-            const day = String(date.getDate()).padStart(2, '0');
-            const month = String(date.getMonth() + 1).padStart(2, '0');
-            const year = date.getFullYear();
+            if (isNaN(date.getTime())) return null;
+            return { year: date.getFullYear(), monthIndex: date.getMonth(), dayNum: date.getDate() };
+        }
+
+        function formatDate(dateString, format = 'dd mmmm yyyy') {
+            const parts = parseISODateParts(dateString);
+            if (!parts) return '';
+            const day = String(parts.dayNum).padStart(2, '0');
+            const month = String(parts.monthIndex + 1).padStart(2, '0');
+            const year = parts.year;
 
             const monthsShort = [
                 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -733,8 +743,8 @@
 
             switch (format) {
                 case 'dd/mm/yyyy': return `${day}/${month}/${year}`;
-                case 'dd mmm yyyy': return `${day} ${monthsShort[date.getMonth()]} ${year}`;
-                case 'dd mmmm yyyy': return `${day} ${monthsFull[date.getMonth()]} ${year}`;
+                case 'dd mmm yyyy': return `${day} ${monthsShort[parts.monthIndex]} ${year}`;
+                case 'dd mmmm yyyy': return `${day} ${monthsFull[parts.monthIndex]} ${year}`;
                 default: return `${day}-${month}-${year}`;
             }
         }
@@ -903,12 +913,38 @@
             const group = dateGroups.find(g => g.id === groupId);
 
             if (row && group) {
+                const wasFirstRow = !row.classList.contains('same-date-row');
                 row.remove();
                 group.officers = group.officers.filter(o => o.id !== rowId);
 
                 if (group.officers.length === 0) {
                     dateGroups = dateGroups.filter(g => g.id !== groupId);
                     renumberGroups();
+                } else if (wasFirstRow) {
+                    // Promote the new first officer row to hold NO, date input, samples input, and + button
+                    const newFirstOfficer = group.officers[0];
+                    const newFirstRow = document.getElementById(`row-${newFirstOfficer.id}`);
+                    if (newFirstRow) {
+                        newFirstRow.classList.remove('same-date-row');
+                        const groupIndex = dateGroups.findIndex(g => g.id === groupId);
+                        const cells = newFirstRow.querySelectorAll('td');
+                        if (cells[0]) cells[0].textContent = groupIndex + 1;
+                        if (cells[1]) {
+                            cells[1].innerHTML = `<input type="date" class="form-control date-input" id="date-${group.id}" value="${group.date || ''}" onchange="updateGroupDate(${group.id})">`;
+                        }
+                        if (cells[2]) {
+                            cells[2].innerHTML = `<input type="number" class="form-control samples-input" id="samples-${group.id}" min="1" value="${group.samples || ''}" onchange="updateGroupSamples(${group.id})">`;
+                        }
+                        const actionWrap = cells[7]?.querySelector('.d-flex');
+                        if (actionWrap && !actionWrap.querySelector('.btn-outline-primary')) {
+                            const addBtn = document.createElement('button');
+                            addBtn.className = 'btn btn-outline-primary btn-sm';
+                            addBtn.title = 'Tambah petugas pada tanggal ini';
+                            addBtn.setAttribute('onclick', `addOfficerToGroup(${group.id})`);
+                            addBtn.innerHTML = '<i class="fas fa-plus"></i>';
+                            actionWrap.prepend(addBtn);
+                        }
+                    }
                 }
 
                 updateCalculations();
@@ -1321,8 +1357,8 @@
             setCell(leftFooterRow, 5, `Ungaran, ${monthNameTitle} ${year}`, {});
             setCell(leftFooterRow + 1, 0, 'Kepala UDD', {});
             setCell(leftFooterRow + 1, 5, 'Koordinator Pengelolaan Darah', {});
-            setCell(leftFooterRow + 6, 0, 'dr. Diyah Fitriyani, M.Kes.', { font: { bold: true } });
-            setCell(leftFooterRow + 6, 5, 'Yuni Masdaroh, AMAK', { font: { bold: true } });
+            setCell(leftFooterRow + 6, 0, 'dr. Diyah Fitriyani, M.Kes.', { font: { bold: true, underline: true } });
+            setCell(leftFooterRow + 6, 5, 'Yuni Masdaroh, AMAK', { font: { bold: true, underline: true } });
 
             const nbRow = leftFooterRow + 8;
             setCell(nbRow, 1, 'NB :', { font: { bold: true } });
@@ -1415,11 +1451,12 @@
 
             // Right Footer: Kepala UDD PMI Kabupaten Semarang
             const rightFooterRow = rightTotalRow + 3;
+            const sigBoldUnderline = { font: { bold: true, underline: true }, alignment: { horizontal: 'center', vertical: 'center' } };
             setCell(rightFooterRow, 11, `Ungaran, ${monthNameTitle} ${year}`, sigCenter);
             setCell(rightFooterRow + 1, 11, 'PALANG MERAH INDONESIA', sigBold);
             setCell(rightFooterRow + 2, 11, 'Kabupaten Semarang', sigCenter);
             setCell(rightFooterRow + 3, 11, 'Unit Donor Darah', sigCenter);
-            setCell(rightFooterRow + 7, 11, 'dr. Diyah Fitriyani, M.Kes.', sigBold);
+            setCell(rightFooterRow + 7, 11, 'dr. Diyah Fitriyani, M.Kes.', sigBoldUnderline);
             setCell(rightFooterRow + 8, 11, 'Kepala', sigCenter);
             [0, 1, 2, 3, 7, 8].forEach(offset => {
                 merges.push({ s: { r: rightFooterRow + offset - 1, c: 11 }, e: { r: rightFooterRow + offset - 1, c: 13 } });
@@ -1503,12 +1540,12 @@
 
             const employeeData = {};
             dateGroups.forEach(group => {
-                if (group.date && group.samples > 0) {
+                if (group.samples > 0) {
                     group.officers.forEach(officer => {
                         if (officer.name && officer.salary > 0) {
                             if (!employeeData[officer.name]) employeeData[officer.name] = { dates: [], totalSalary: 0 };
                             employeeData[officer.name].dates.push({
-                                date: formatDate(group.date, dateFmt),
+                                date: group.date ? formatDate(group.date, dateFmt) : '-',
                                 salary: officer.salary
                             });
                             employeeData[officer.name].totalSalary += officer.salary;
@@ -1517,9 +1554,14 @@
                 }
             });
 
+            const orderedEmployeesCSV = [
+                ...employees,
+                ...Object.keys(employeeData).filter(name => !employees.includes(name))
+            ];
+
             const rightRows = [];
             let empNo = 1;
-            employees.forEach(employee => {
+            orderedEmployeesCSV.forEach(employee => {
                 const data = employeeData[employee];
                 if (!data) return;
                 data.dates.forEach((d, idx) => {
@@ -1569,14 +1611,7 @@
         }
 
         function formatPrintDateFull(dateString) {
-            if (!dateString) return '';
-            const date = new Date(dateString);
-            const day = String(date.getDate()).padStart(2, '0');
-            const monthsFull = [
-                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
-                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
-            ];
-            return `${day} ${monthsFull[date.getMonth()]} ${date.getFullYear()}`;
+            return formatDate(dateString, 'dd mmmm yyyy');
         }
 
         function buildPrintDocumentHTML(layoutMode = 'stacked') {
