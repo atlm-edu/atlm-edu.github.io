@@ -445,6 +445,7 @@
                 <div class="col-md-2">
                     <label class="form-label">Format Tanggal</label>
                     <select id="dateFormat" class="form-select" onchange="updateSummaryTable()">
+                        <option value="dd mmmm yyyy" selected>02 Juli 2026</option>
                         <option value="dd-mm-yyyy">DD-MM-YYYY</option>
                         <option value="dd/mm/yyyy">DD/MM/YYYY</option>
                         <option value="dd mmm yyyy">DD MMM YYYY</option>
@@ -564,7 +565,8 @@
                         </tbody>
                         <tfoot>
                             <tr class="total-row">
-                                <td colspan="4" class="text-end"><strong>JUMLAH TOTAL:</strong></td>
+                                <td colspan="3" class="text-center"><strong>JUMLAH</strong></td>
+                                <td id="summaryNominalTotal" class="currency-display"><strong>Rp 0</strong></td>
                                 <td id="summaryTotal" class="currency-display"><strong>Rp 0</strong></td>
                                 <td></td>
                             </tr>
@@ -712,21 +714,27 @@
             }).format(amount);
         }
 
-        function formatDate(dateString, format = 'dd-mm-yyyy') {
+        function formatDate(dateString, format = 'dd mmmm yyyy') {
             if (!dateString) return '';
             const date = new Date(dateString);
+            if (isNaN(date.getTime())) return '';
             const day = String(date.getDate()).padStart(2, '0');
             const month = String(date.getMonth() + 1).padStart(2, '0');
             const year = date.getFullYear();
 
-            const months = [
+            const monthsShort = [
                 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
                 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
+            ];
+            const monthsFull = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
             ];
 
             switch (format) {
                 case 'dd/mm/yyyy': return `${day}/${month}/${year}`;
-                case 'dd mmm yyyy': return `${day} ${months[date.getMonth()]} ${year}`;
+                case 'dd mmm yyyy': return `${day} ${monthsShort[date.getMonth()]} ${year}`;
+                case 'dd mmmm yyyy': return `${day} ${monthsFull[date.getMonth()]} ${year}`;
                 default: return `${day}-${month}-${year}`;
             }
         }
@@ -1036,9 +1044,10 @@
             summaryBody.innerHTML = '';
 
             const employeeData = {};
+            const dateFmt = document.getElementById('dateFormat').value;
 
             dateGroups.forEach(group => {
-                if (group.date && group.samples > 0) {
+                if (group.samples > 0) {
                     group.officers.forEach(officer => {
                         if (officer.name && officer.salary > 0) {
                             if (!employeeData[officer.name]) {
@@ -1048,7 +1057,7 @@
                                 };
                             }
 
-                            const dateFormatted = formatDate(group.date, document.getElementById('dateFormat').value);
+                            const dateFormatted = group.date ? formatDate(group.date, dateFmt) : '(Belum isi tgl)';
 
                             employeeData[officer.name].dates.push({
                                 date: dateFormatted,
@@ -1060,18 +1069,27 @@
                 }
             });
 
+            const orderedEmployees = [
+                ...employees,
+                ...Object.keys(employeeData).filter(name => !employees.includes(name))
+            ];
+
             let empNo = 1;
             let summaryTotal = 0;
 
-            employees.forEach(employee => {
+            orderedEmployees.forEach(employee => {
                 if (employeeData[employee]) {
                     const dates = employeeData[employee].dates;
                     const totalEmpSalary = employeeData[employee].totalSalary;
+                    const isOdd = empNo % 2 === 1;
 
                     dates.forEach((item, idx) => {
                         const row = document.createElement('tr');
                         const isFirst = idx === 0;
                         const isLast = idx === dates.length - 1;
+                        const showTtdHere = isOdd ? isFirst : isLast;
+                        const ttdAlign = isOdd ? 'text-start' : 'text-end';
+
                         if (isLast) {
                             row.style.borderBottom = '2px solid #28a745';
                         }
@@ -1082,7 +1100,7 @@
                             <td>${item.date}</td>
                             <td class="currency-display">${formatCurrency(item.salary)}</td>
                             <td class="currency-display">${isLast ? `<strong>${formatCurrency(totalEmpSalary)}</strong>` : ''}</td>
-                            <td class="text-center">${isFirst ? `<strong>${empNo}</strong>` : ''}</td>
+                            <td class="${ttdAlign}">${showTtdHere ? `<strong>${empNo}</strong>` : ''}</td>
                         `;
 
                         summaryBody.appendChild(row);
@@ -1093,6 +1111,8 @@
                 }
             });
 
+            const nomTotalEl = document.getElementById('summaryNominalTotal');
+            if (nomTotalEl) nomTotalEl.innerHTML = `<strong>${formatCurrency(summaryTotal)}</strong>`;
             document.getElementById('summaryTotal').innerHTML = `<strong>${formatCurrency(summaryTotal)}</strong>`;
         }
 
@@ -1258,7 +1278,7 @@
                     setCell(r, 1, oIdx === 0 ? dateFormatted : '', cellCenter);
                     setCell(r, 2, oIdx === 0 ? group.samples : { f: `C${firstRowNum}`, v: group.samples }, cellCenter);
                     setCell(r, 3, officer.name, cellLeft);
-                    setCell(r, 4, Number(officer.percentage.toFixed(2)), cellCenter, '0.##');
+                    setCell(r, 4, officer.percentage, cellCenter, '0');
                     setCell(r, 5, { f: `${ratePerSample}*E${r}%*C${r}`, v: officer.salary }, cellRight, currencyFormat);
                     if (oIdx === validOfficers.length - 1) {
                         setCell(r, 6, { f: `SUM(F${firstRowNum}:F${lastRowNum})`, v: group.totalAmount }, cellRight, currencyFormat);
@@ -1324,13 +1344,13 @@
             let currentRightRow = 7;
             const employeeEntries = {};
             dateGroups.forEach(group => {
-                if (group.date && group.samples > 0) {
+                if (group.samples > 0) {
                     group.officers.forEach(officer => {
                         const cellInfo = officerCellMap[`${group.id}_${officer.id}`];
                         if (officer.name && officer.salary > 0 && cellInfo) {
                             if (!employeeEntries[officer.name]) employeeEntries[officer.name] = [];
                             employeeEntries[officer.name].push({
-                                dateFormatted: formatDate(group.date, dateFmt),
+                                dateFormatted: group.date ? formatDate(group.date, dateFmt) : '-',
                                 salary: officer.salary,
                                 dateRow: cellInfo.dateRow,
                                 nominalRow: cellInfo.nominalRow
@@ -1340,31 +1360,40 @@
                 }
             });
 
+            const orderedEmployeesExcel = [
+                ...employees,
+                ...Object.keys(employeeEntries).filter(name => !employees.includes(name))
+            ];
+
             let empNo = 1;
-            employees.forEach(employee => {
+            orderedEmployeesExcel.forEach(employee => {
                 const entries = employeeEntries[employee];
                 if (!entries || entries.length === 0) return;
 
                 const empFirstRow = currentRightRow;
                 const empLastRow = currentRightRow + entries.length - 1;
                 const empTotal = entries.reduce((s, e) => s + e.salary, 0);
+                const isOdd = empNo % 2 === 1;
 
                 entries.forEach((entry, eIdx) => {
                     const r = currentRightRow;
+                    const isFirst = eIdx === 0;
+                    const isLast = eIdx === entries.length - 1;
+                    const showTtdHere = isOdd ? isFirst : isLast;
                     const cellCenter = { border: thinBorder, alignment: { horizontal: 'center', vertical: 'center' } };
                     const cellLeft = { border: thinBorder, alignment: { horizontal: 'left', vertical: 'center' } };
                     const cellRight = { border: thinBorder, alignment: { horizontal: 'right', vertical: 'center' } };
 
-                    setCell(r, 8, eIdx === 0 ? empNo : '', cellCenter);
-                    setCell(r, 9, eIdx === 0 ? employee : '', cellLeft);
+                    setCell(r, 8, isFirst ? empNo : '', cellCenter);
+                    setCell(r, 9, isFirst ? employee : '', cellLeft);
                     setCell(r, 10, { f: `B${entry.dateRow}`, v: entry.dateFormatted }, cellCenter);
                     setCell(r, 11, { f: `F${entry.nominalRow}`, v: entry.salary }, cellRight, currencyFormat);
-                    if (eIdx === entries.length - 1) {
+                    if (isLast) {
                         setCell(r, 12, { f: `SUM(L${empFirstRow}:L${empLastRow})`, v: empTotal }, cellRight, currencyFormat);
                     } else {
                         setCell(r, 12, '', cellRight);
                     }
-                    setCell(r, 13, eIdx === 0 ? empNo : '', cellCenter);
+                    setCell(r, 13, showTtdHere ? empNo : '', isOdd ? cellLeft : cellRight);
                     currentRightRow++;
                 });
 
@@ -1601,12 +1630,12 @@
             // Build Right Table Rows
             const employeeData = {};
             dateGroups.forEach(group => {
-                if (group.date && group.samples > 0) {
+                if (group.samples > 0) {
                     group.officers.forEach(officer => {
                         if (officer.name && officer.salary > 0) {
                             if (!employeeData[officer.name]) employeeData[officer.name] = { dates: [], totalSalary: 0 };
                             employeeData[officer.name].dates.push({
-                                date: formatPrintDateFull(group.date),
+                                date: group.date ? formatPrintDateFull(group.date) : '(Belum isi tgl)',
                                 salary: officer.salary
                             });
                             employeeData[officer.name].totalSalary += officer.salary;
@@ -1615,9 +1644,14 @@
                 }
             });
 
+            const orderedEmployeesPrint = [
+                ...employees,
+                ...Object.keys(employeeData).filter(name => !employees.includes(name))
+            ];
+
             let rightBodyHtml = '';
             let empNo = 1;
-            employees.forEach(employee => {
+            orderedEmployeesPrint.forEach(employee => {
                 const data = employeeData[employee];
                 if (!data) return;
 
