@@ -4,7 +4,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sistem Input Pembagian Serologi - Enhanced</title>
+    <title>Sistem Pembagian Serologi — UDD PMI Kabupaten Semarang</title>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
@@ -23,28 +23,60 @@
         .header-section {
             background: linear-gradient(135deg, var(--pmi-red) 0%, var(--pmi-red-dark) 100%);
             color: white;
-            padding: 30px 0;
-            margin-bottom: 30px;
-            border-radius: 0 0 15px 15px;
+            padding: 20px 0;
+            margin-bottom: 22px;
+            border-radius: 0 0 16px 16px;
+            box-shadow: 0 4px 18px rgba(158, 11, 34, 0.22);
+        }
+
+        .header-brand {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .header-logo-badge {
+            width: 52px;
+            height: 52px;
+            border-radius: 14px;
+            background: #fff;
+            color: var(--pmi-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.15);
+            flex-shrink: 0;
         }
 
         .header-title {
-            font-size: 1.8rem;
-            font-weight: bold;
-            text-align: center;
-            margin-bottom: 5px;
+            font-size: 1.45rem;
+            font-weight: 700;
+            letter-spacing: 0.4px;
+            margin-bottom: 2px;
         }
 
         .header-subtitle {
-            font-size: 1.1rem;
-            text-align: center;
-            margin-bottom: 5px;
+            font-size: 0.95rem;
+            opacity: 0.92;
+            font-weight: 500;
         }
 
-        .header-month {
-            font-size: 1rem;
+        .header-period-card {
+            background: rgba(255, 255, 255, 0.14);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            border-radius: 12px;
+            padding: 10px 16px;
+            backdrop-filter: blur(4px);
+        }
+
+        .app-footer {
+            margin-top: 32px;
+            padding: 18px 0 26px;
+            border-top: 1px solid #dee2e6;
+            color: #6c757d;
+            font-size: 0.88rem;
             text-align: center;
-            font-weight: 500;
         }
 
         .main-container {
@@ -483,17 +515,29 @@
 </head>
 
 <body>
-    <div class="header-section">
+    <header class="header-section">
         <div class="container">
-            <div class="header-title">PEMBAGIAN SEROLOGI</div>
-            <div class="header-subtitle">UDD PMI KABUPATEN SEMARANG</div>
-            <div class="header-month mt-2">
-                <div id="headerMonthLabel" class="mb-2 fw-bold fs-5">BULAN APRIL 2025</div>
-                <input type="month" id="reportMonth" class="form-control d-inline-block w-auto" value="2025-04"
-                    onchange="onMonthChange()">
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div class="header-brand">
+                    <div class="header-logo-badge">
+                        <i class="fas fa-hand-holding-medical"></i>
+                    </div>
+                    <div>
+                        <div class="header-title">SISTEM PEMBAGIAN SEROLOGI</div>
+                        <div class="header-subtitle">UDD PMI KABUPATEN SEMARANG</div>
+                    </div>
+                </div>
+                <div class="header-period-card d-flex align-items-center gap-3 flex-wrap">
+                    <div>
+                        <div class="small text-white-50 text-uppercase fw-semibold" style="font-size: 0.72rem; letter-spacing: 0.5px;">Periode Laporan</div>
+                        <div id="headerMonthLabel" class="fw-bold fs-6">BULAN APRIL 2025</div>
+                    </div>
+                    <input type="month" id="reportMonth" class="form-control form-control-sm w-auto fw-semibold" value="2025-04"
+                        onchange="onMonthChange()">
+                </div>
             </div>
         </div>
-    </div>
+    </header>
 
     <div class="container">
         <!-- 3-Page Navigation -->
@@ -794,6 +838,13 @@
             </div>
         </div><!-- END PAGE 3: CETAK -->
     </div>
+
+    <footer class="app-footer">
+        <div class="container">
+            <div class="fw-semibold text-dark">&copy; 2026 UDD PMI Kabupaten Semarang &mdash; Sistem Pembagian Serologi</div>
+            <div class="mt-1">Developed by <strong class="text-danger">Sundari / Acun</strong></div>
+        </div>
+    </footer>
 
     <!-- Hidden container used exclusively for window.print() -->
     <div id="printDocumentRoot"></div>
