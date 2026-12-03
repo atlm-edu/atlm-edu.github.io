@@ -1500,7 +1500,6 @@
             const sigCenter = { alignment: { horizontal: 'center', vertical: 'center' } };
             const sigBold = { font: { bold: true }, alignment: { horizontal: 'center', vertical: 'center' } };
 
-            const sig = getSignatureMonthYear(monthValue);
             setCell(leftFooterRow, 0, 'Mengetahui', {});
             setCell(leftFooterRow, 5, `Ungaran, ${sig.monthNameTitle} ${sig.year}`, {});
             setCell(leftFooterRow + 1, 0, 'Kepala UDD', {});
@@ -1673,7 +1672,6 @@
             const totalAmount = dateGroups.reduce((sum, g) => sum + g.totalAmount, 0);
             leftRows.push(['JUMLAH', '', totalSamples, '', '', Math.round(totalAmount), Math.round(totalAmount)]);
             leftRows.push(['', '', '', '', '', '', '']);
-            const sig = getSignatureMonthYear(monthValue);
             leftRows.push(['Mengetahui', '', '', '', '', `Ungaran, ${sig.monthNameTitle} ${sig.year}`, '']);
             leftRows.push(['Kepala UDD', '', '', '', '', 'Koordinator Pengelolaan Darah', '']);
             leftRows.push(['', '', '', '', '', '', '']);
