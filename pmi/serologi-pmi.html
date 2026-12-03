@@ -438,7 +438,24 @@
     </div>
 
     <div class="container">
-        <!-- Configuration & Monthly Archive Section -->
+        <!-- 3-Page Navigation -->
+        <div class="bg-white rounded-3 shadow-sm p-2 mb-4 d-flex flex-wrap gap-2 justify-content-center" id="appPageNav">
+            <button type="button" class="btn btn-danger flex-fill fw-semibold app-nav-btn" data-page="input" onclick="switchAppPage('input')">
+                <i class="fas fa-edit me-1"></i> 1. Halaman Input
+                <span id="navBadgeDates" class="badge bg-light text-danger ms-1">0</span>
+            </button>
+            <button type="button" class="btn btn-outline-success flex-fill fw-semibold app-nav-btn" data-page="summary" onclick="switchAppPage('summary')">
+                <i class="fas fa-users me-1"></i> 2. Halaman Ringkasan
+                <span id="navBadgeOfficers" class="badge bg-success text-white ms-1">0</span>
+            </button>
+            <button type="button" class="btn btn-outline-primary flex-fill fw-semibold app-nav-btn" data-page="print" onclick="switchAppPage('print')">
+                <i class="fas fa-print me-1"></i> 3. Halaman Cetak &amp; Export
+            </button>
+        </div>
+
+        <!-- PAGE 1: INPUT -->
+        <div id="page-input" class="app-page">
+            <!-- Configuration & Monthly Archive Section -->
         <div class="configuration-section">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
                 <h5 class="config-title mb-0">
@@ -558,20 +575,28 @@
                     </table>
                 </div>
 
-                <div class="btn-group-custom d-flex">
-                    <button class="btn btn-danger btn-custom" onclick="addNewDateGroup()">
-                        <i class="fas fa-plus"></i> Tambah Tanggal Baru
-                    </button>
-                    <button class="btn btn-outline-danger btn-custom" onclick="addOfficerToLastGroup()">
-                        <i class="fas fa-user-plus"></i> Tambah Petugas
-                    </button>
-                    <button class="btn btn-warning btn-custom" onclick="clearAllData()">
-                        <i class="fas fa-trash"></i> Hapus Semua Data
+                <div class="btn-group-custom d-flex flex-wrap justify-content-between align-items-center">
+                    <div class="d-flex flex-wrap gap-2">
+                        <button class="btn btn-danger btn-custom" onclick="addNewDateGroup()">
+                            <i class="fas fa-plus"></i> Tambah Tanggal Baru
+                        </button>
+                        <button class="btn btn-outline-danger btn-custom" onclick="addOfficerToLastGroup()">
+                            <i class="fas fa-user-plus"></i> Tambah Petugas
+                        </button>
+                        <button class="btn btn-warning btn-custom" onclick="clearAllData()">
+                            <i class="fas fa-trash"></i> Hapus Semua Data
+                        </button>
+                    </div>
+                    <button class="btn btn-success btn-custom" onclick="switchAppPage('summary')">
+                        Lihat Ringkasan <i class="fas fa-arrow-right ms-1"></i>
                     </button>
                 </div>
             </div>
         </div>
+        </div><!-- END PAGE 1: INPUT -->
 
+        <!-- PAGE 2: RINGKASAN -->
+        <div id="page-summary" class="app-page d-none">
         <div class="main-container">
             <h4 class="section-title">
                 <i class="fas fa-users"></i> RINGKASAN PEMBAGIAN PER PETUGAS
@@ -655,59 +680,61 @@
             </div>
 
 
-            <div class="text-center my-4">
-                <div class="btn-group flex-wrap gap-2 justify-content-center">
-                    <button class="btn btn-success btn-custom btn-lg" onclick="exportToExcel()">
-                        <i class="fas fa-file-excel"></i> Export ke Excel
-                    </button>
-                    <button class="btn btn-info btn-custom btn-lg" onclick="exportToCSV()">
-                        <i class="fas fa-file-csv"></i> Export ke CSV (Format Template)
-                    </button>
-                    <button class="btn btn-primary btn-custom btn-lg" onclick="openPrintPreview()">
-                        <i class="fas fa-eye"></i> Print Preview
-                    </button>
-                    <button class="btn btn-secondary btn-custom btn-lg" onclick="printReport()">
-                        <i class="fas fa-print"></i> Print Report
-                    </button>
-                </div>
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
+                <button class="btn btn-outline-secondary btn-custom" onclick="switchAppPage('input')">
+                    <i class="fas fa-arrow-left me-1"></i> Kembali ke Input
+                </button>
+                <button class="btn btn-primary btn-custom" onclick="switchAppPage('print')">
+                    Lanjut ke Halaman Cetak <i class="fas fa-arrow-right ms-1"></i>
+                </button>
             </div>
-
         </div>
-    </div>
+        </div><!-- END PAGE 2: RINGKASAN -->
 
-    <!-- Print Preview Modal -->
-    <div class="modal fade" id="printPreviewModal" tabindex="-1" aria-labelledby="printPreviewModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-fullscreen">
-            <div class="modal-content">
-                <div class="modal-header bg-dark text-white">
-                    <h5 class="modal-title" id="printPreviewModalLabel">
-                        <i class="fas fa-print me-2"></i>Print Preview - Pembagian Serologi
-                    </h5>
-                    <div class="d-flex align-items-center gap-3 ms-auto me-3">
-                        <div class="form-check form-check-inline mb-0 text-white">
+        <!-- PAGE 3: CETAK & EXPORT -->
+        <div id="page-print" class="app-page d-none">
+            <div class="main-container">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-3 pb-3 border-bottom">
+                    <h4 class="section-title mb-0 border-0 pb-0">
+                        <i class="fas fa-print"></i> HALAMAN CETAK &amp; EXPORT
+                    </h4>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="form-check form-check-inline mb-0 me-2">
                             <input class="form-check-input" type="checkbox" id="printIncludeNB" onchange="refreshPrintPreview()">
-                            <label class="form-check-label small" for="printIncludeNB">Tampilkan NB</label>
+                            <label class="form-check-label" for="printIncludeNB">Tampilkan NB</label>
                         </div>
-                        <div class="d-flex align-items-center gap-2">
-                            <label for="printLayoutSelect" class="form-label mb-0 text-white small">Tata Letak:</label>
-                            <select id="printLayoutSelect" class="form-select form-select-sm w-auto" onchange="refreshPrintPreview()">
-                                <option value="stacked" selected>2 Halaman Full-Page (A4 Portrait - Sesuai PDF)</option>
-                                <option value="side-by-side">1 Halaman Penuh (Kiri & Kanan - Landscape)</option>
-                            </select>
-                        </div>
-                        <button type="button" class="btn btn-success btn-sm" onclick="printFromPreview()">
-                            <i class="fas fa-print me-1"></i> Cetak Sekarang
+                        <select id="printLayoutSelect" class="form-select form-select-sm w-auto" onchange="refreshPrintPreview()">
+                            <option value="stacked" selected>2 Halaman Full-Page (A4 Portrait - Sesuai PDF)</option>
+                            <option value="side-by-side">1 Halaman Penuh (Kiri &amp; Kanan - Landscape)</option>
+                        </select>
+                        <button type="button" class="btn btn-primary btn-sm" onclick="printFromPreview()">
+                            <i class="fas fa-print me-1"></i> Cetak / Save PDF
+                        </button>
+                        <button type="button" class="btn btn-success btn-sm" onclick="exportToExcel()">
+                            <i class="fas fa-file-excel me-1"></i> Export Excel
+                        </button>
+                        <button type="button" class="btn btn-info btn-sm text-white" onclick="exportToCSV()">
+                            <i class="fas fa-file-csv me-1"></i> Export CSV
                         </button>
                     </div>
-                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
-                <div class="modal-body bg-light p-4">
+
+                <div class="bg-light p-3 rounded border">
                     <div id="printPreviewSheet" class="print-preview-sheet portrait">
                         <div id="printPreviewContainer"></div>
                     </div>
                 </div>
+
+                <div class="d-flex justify-content-between align-items-center mt-4">
+                    <button class="btn btn-outline-secondary btn-custom" onclick="switchAppPage('summary')">
+                        <i class="fas fa-arrow-left me-1"></i> Kembali ke Ringkasan
+                    </button>
+                    <button class="btn btn-primary btn-custom" onclick="printFromPreview()">
+                        <i class="fas fa-print me-1"></i> Cetak Sekarang
+                    </button>
+                </div>
             </div>
-        </div>
+        </div><!-- END PAGE 3: CETAK -->
     </div>
 
     <!-- Hidden container used exclusively for window.print() -->
@@ -1208,6 +1235,11 @@
             document.getElementById('totalPayment').textContent = formatCurrency(totalPayment);
             document.getElementById('activeStat').textContent = activeEmployees.size;
             document.getElementById('avgPayment').textContent = formatCurrency(avgPayment);
+
+            const navDates = document.getElementById('navBadgeDates');
+            if (navDates) navDates.textContent = dateGroups.length;
+            const navOfficers = document.getElementById('navBadgeOfficers');
+            if (navOfficers) navOfficers.textContent = activeEmployees.size;
 
             const status = totalSamples > 0 ? 'Data lengkap dan siap' : 'Belum ada data';
             document.getElementById('dataStatus').textContent = status;
@@ -1935,11 +1967,41 @@
             applyPrintPageStyle(layoutMode);
         }
 
+        function switchAppPage(pageName) {
+            const pages = ['input', 'summary', 'print'];
+            pages.forEach(p => {
+                const pageEl = document.getElementById(`page-${p}`);
+                if (pageEl) pageEl.classList.toggle('d-none', p !== pageName);
+            });
+
+            const styleMap = {
+                input: { active: 'btn-danger', inactive: 'btn-outline-danger' },
+                summary: { active: 'btn-success', inactive: 'btn-outline-success' },
+                print: { active: 'btn-primary', inactive: 'btn-outline-primary' }
+            };
+
+            document.querySelectorAll('.app-nav-btn').forEach(btn => {
+                const p = btn.getAttribute('data-page');
+                const cfg = styleMap[p];
+                if (!cfg) return;
+                if (p === pageName) {
+                    btn.classList.remove(cfg.inactive);
+                    btn.classList.add(cfg.active);
+                } else {
+                    btn.classList.remove(cfg.active);
+                    btn.classList.add(cfg.inactive);
+                }
+            });
+
+            if (pageName === 'print') {
+                refreshPrintPreview();
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
         function openPrintPreview() {
-            refreshPrintPreview();
-            const modalEl = document.getElementById('printPreviewModal');
-            const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
-            modal.show();
+            switchAppPage('print');
         }
 
         function printFromPreview() {
