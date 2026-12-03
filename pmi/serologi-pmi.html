@@ -8,13 +8,20 @@
     <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/xlsx-js-style@1.2.0/dist/xlsx.bundle.js"></script>
     <style>
+        :root {
+            --pmi-red: #C8102E;
+            --pmi-red-dark: #9E0B22;
+            --pmi-red-soft: #FDECEA;
+            --pmi-charcoal: #2B2D42;
+        }
+
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #f8f9fa;
         }
 
         .header-section {
-            background: linear-gradient(135deg, #dc3545 0%, #c82333 100%);
+            background: linear-gradient(135deg, var(--pmi-red) 0%, var(--pmi-red-dark) 100%);
             color: white;
             padding: 30px 0;
             margin-bottom: 30px;
@@ -49,11 +56,11 @@
         }
 
         .section-title {
-            color: #dc3545;
+            color: var(--pmi-red);
             font-weight: bold;
             margin-bottom: 20px;
             padding-bottom: 10px;
-            border-bottom: 2px solid #dc3545;
+            border-bottom: 2px solid var(--pmi-red);
         }
 
         .table-container {
@@ -61,11 +68,11 @@
         }
 
         .main-table {
-            border: 2px solid #dc3545;
+            border: 2px solid var(--pmi-red);
         }
 
         .main-table th {
-            background-color: #dc3545;
+            background-color: var(--pmi-red);
             color: white;
             text-align: center;
             vertical-align: middle;
@@ -79,11 +86,11 @@
         }
 
         .summary-table {
-            border: 2px solid #28a745;
+            border: 2px solid var(--pmi-red-dark);
         }
 
         .summary-table th {
-            background-color: #28a745;
+            background-color: var(--pmi-red-dark);
             color: white;
             text-align: center;
             vertical-align: middle;
@@ -113,14 +120,60 @@
         }
 
         .same-date-row {
-            border-left: 4px solid #007bff;
+            border-left: 4px solid var(--pmi-red);
         }
 
         .btn-custom {
             border-radius: 8px;
             padding: 10px 20px;
             font-weight: 500;
-            transition: all 0.3s ease;
+            transition: all 0.25s ease;
+        }
+
+        .btn-pmi {
+            background-color: var(--pmi-red);
+            border-color: var(--pmi-red);
+            color: #fff;
+        }
+
+        .btn-pmi:hover, .btn-pmi:focus {
+            background-color: var(--pmi-red-dark);
+            border-color: var(--pmi-red-dark);
+            color: #fff;
+        }
+
+        .btn-pmi-outline {
+            background-color: #fff;
+            border-color: var(--pmi-red);
+            color: var(--pmi-red);
+        }
+
+        .btn-pmi-outline:hover, .btn-pmi-outline:focus {
+            background-color: var(--pmi-red-soft);
+            border-color: var(--pmi-red-dark);
+            color: var(--pmi-red-dark);
+        }
+
+        .btn-pmi-dark {
+            background-color: var(--pmi-charcoal);
+            border-color: var(--pmi-charcoal);
+            color: #fff;
+        }
+
+        .btn-pmi-dark:hover, .btn-pmi-dark:focus {
+            background-color: #1a1c2b;
+            border-color: #1a1c2b;
+            color: #fff;
+        }
+
+        .app-nav-bar {
+            border: 1px solid rgba(200, 16, 46, 0.15);
+        }
+
+        .app-nav-btn {
+            border-radius: 8px;
+            padding: 10px 16px;
+            transition: all 0.2s ease;
         }
 
         .btn-custom:hover {
@@ -207,23 +260,25 @@
         }
 
         .configuration-section {
-            background: #fff3cd;
+            background: #fff8f8;
             border-radius: 10px;
             padding: 20px;
             margin-bottom: 20px;
-            border-left: 4px solid #ffc107;
+            border-left: 4px solid var(--pmi-red);
+            border: 1px solid rgba(200, 16, 46, 0.15);
+            border-left-width: 4px;
         }
 
         .config-title {
-            color: #856404;
+            color: var(--pmi-red-dark);
             font-weight: bold;
             margin-bottom: 15px;
         }
 
         .alert-info {
-            background-color: #d1ecf1;
-            border-color: #bee5eb;
-            color: #0c5460;
+            background-color: var(--pmi-red-soft);
+            border-color: #f5c2c7;
+            color: #842029;
         }
 
         /* Print Document & Preview Styles */
@@ -439,16 +494,16 @@
 
     <div class="container">
         <!-- 3-Page Navigation -->
-        <div class="bg-white rounded-3 shadow-sm p-2 mb-4 d-flex flex-wrap gap-2 justify-content-center" id="appPageNav">
-            <button type="button" class="btn btn-danger flex-fill fw-semibold app-nav-btn" data-page="input" onclick="switchAppPage('input')">
+        <div class="bg-white rounded-3 shadow-sm p-2 mb-4 d-flex flex-wrap gap-2 justify-content-center app-nav-bar" id="appPageNav">
+            <button type="button" class="btn btn-pmi flex-fill fw-semibold app-nav-btn" data-page="input" onclick="switchAppPage('input')">
                 <i class="fas fa-edit me-1"></i> 1. Halaman Input
-                <span id="navBadgeDates" class="badge bg-light text-danger ms-1">0</span>
+                <span id="navBadgeDates" class="badge bg-white text-danger ms-1">0</span>
             </button>
-            <button type="button" class="btn btn-outline-success flex-fill fw-semibold app-nav-btn" data-page="summary" onclick="switchAppPage('summary')">
+            <button type="button" class="btn btn-pmi-outline flex-fill fw-semibold app-nav-btn" data-page="summary" onclick="switchAppPage('summary')">
                 <i class="fas fa-users me-1"></i> 2. Halaman Ringkasan
-                <span id="navBadgeOfficers" class="badge bg-success text-white ms-1">0</span>
+                <span id="navBadgeOfficers" class="badge bg-danger text-white ms-1">0</span>
             </button>
-            <button type="button" class="btn btn-outline-primary flex-fill fw-semibold app-nav-btn" data-page="print" onclick="switchAppPage('print')">
+            <button type="button" class="btn btn-pmi-outline flex-fill fw-semibold app-nav-btn" data-page="print" onclick="switchAppPage('print')">
                 <i class="fas fa-print me-1"></i> 3. Halaman Cetak &amp; Export
             </button>
         </div>
@@ -463,10 +518,10 @@
                 </h5>
                 <div class="d-flex align-items-center gap-2 flex-wrap">
                     <span id="saveStatusBadge" class="badge bg-secondary">Belum disimpan</span>
-                    <button type="button" class="btn btn-primary btn-sm" onclick="saveCurrentMonthData(true)">
+                    <button type="button" class="btn btn-pmi btn-sm" onclick="saveCurrentMonthData(true)">
                         <i class="fas fa-save me-1"></i> Simpan Data Bulan Ini
                     </button>
-                    <label class="btn btn-outline-success btn-sm mb-0" title="Import data dari file Excel (.xlsx)">
+                    <label class="btn btn-pmi-outline btn-sm mb-0" title="Import data dari file Excel (.xlsx)">
                         <i class="fas fa-file-import me-1"></i> Import Excel
                         <input type="file" id="importExcelInput" accept=".xlsx,.xls" class="d-none" onchange="handleExcelImport(event)">
                     </label>
@@ -504,10 +559,10 @@
                         <select id="savedMonthsSelect" class="form-select">
                             <option value="">-- Belum ada arsip --</option>
                         </select>
-                        <button type="button" class="btn btn-outline-primary" onclick="loadSelectedArchiveMonth()" title="Muat arsip bulan terpilih">
+                        <button type="button" class="btn btn-pmi-outline" onclick="loadSelectedArchiveMonth()" title="Muat arsip bulan terpilih">
                             <i class="fas fa-folder-open"></i> Muat
                         </button>
-                        <button type="button" class="btn btn-outline-danger" onclick="deleteSelectedArchiveMonth()" title="Hapus arsip bulan terpilih">
+                        <button type="button" class="btn btn-outline-dark" onclick="deleteSelectedArchiveMonth()" title="Hapus arsip bulan terpilih">
                             <i class="fas fa-trash"></i>
                         </button>
                     </div>
@@ -577,17 +632,17 @@
 
                 <div class="btn-group-custom d-flex flex-wrap justify-content-between align-items-center">
                     <div class="d-flex flex-wrap gap-2">
-                        <button class="btn btn-danger btn-custom" onclick="addNewDateGroup()">
+                        <button class="btn btn-pmi btn-custom" onclick="addNewDateGroup()">
                             <i class="fas fa-plus"></i> Tambah Tanggal Baru
                         </button>
-                        <button class="btn btn-outline-danger btn-custom" onclick="addOfficerToLastGroup()">
+                        <button class="btn btn-pmi-outline btn-custom" onclick="addOfficerToLastGroup()">
                             <i class="fas fa-user-plus"></i> Tambah Petugas
                         </button>
-                        <button class="btn btn-warning btn-custom" onclick="clearAllData()">
+                        <button class="btn btn-outline-dark btn-custom" onclick="clearAllData()">
                             <i class="fas fa-trash"></i> Hapus Semua Data
                         </button>
                     </div>
-                    <button class="btn btn-success btn-custom" onclick="switchAppPage('summary')">
+                    <button class="btn btn-pmi-dark btn-custom" onclick="switchAppPage('summary')">
                         Lihat Ringkasan <i class="fas fa-arrow-right ms-1"></i>
                     </button>
                 </div>
@@ -681,10 +736,10 @@
 
 
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mt-4">
-                <button class="btn btn-outline-secondary btn-custom" onclick="switchAppPage('input')">
+                <button class="btn btn-outline-dark btn-custom" onclick="switchAppPage('input')">
                     <i class="fas fa-arrow-left me-1"></i> Kembali ke Input
                 </button>
-                <button class="btn btn-primary btn-custom" onclick="switchAppPage('print')">
+                <button class="btn btn-pmi btn-custom" onclick="switchAppPage('print')">
                     Lanjut ke Halaman Cetak <i class="fas fa-arrow-right ms-1"></i>
                 </button>
             </div>
@@ -707,13 +762,13 @@
                             <option value="stacked" selected>2 Halaman Full-Page (A4 Portrait - Sesuai PDF)</option>
                             <option value="side-by-side">1 Halaman Penuh (Kiri &amp; Kanan - Landscape)</option>
                         </select>
-                        <button type="button" class="btn btn-primary btn-sm" onclick="printFromPreview()">
+                        <button type="button" class="btn btn-pmi btn-sm" onclick="printFromPreview()">
                             <i class="fas fa-print me-1"></i> Cetak / Save PDF
                         </button>
-                        <button type="button" class="btn btn-success btn-sm" onclick="exportToExcel()">
+                        <button type="button" class="btn btn-pmi-dark btn-sm" onclick="exportToExcel()">
                             <i class="fas fa-file-excel me-1"></i> Export Excel
                         </button>
-                        <button type="button" class="btn btn-info btn-sm text-white" onclick="exportToCSV()">
+                        <button type="button" class="btn btn-pmi-outline btn-sm" onclick="exportToCSV()">
                             <i class="fas fa-file-csv me-1"></i> Export CSV
                         </button>
                     </div>
@@ -726,10 +781,10 @@
                 </div>
 
                 <div class="d-flex justify-content-between align-items-center mt-4">
-                    <button class="btn btn-outline-secondary btn-custom" onclick="switchAppPage('summary')">
+                    <button class="btn btn-outline-dark btn-custom" onclick="switchAppPage('summary')">
                         <i class="fas fa-arrow-left me-1"></i> Kembali ke Ringkasan
                     </button>
-                    <button class="btn btn-primary btn-custom" onclick="printFromPreview()">
+                    <button class="btn btn-pmi btn-custom" onclick="printFromPreview()">
                         <i class="fas fa-print me-1"></i> Cetak Sekarang
                     </button>
                 </div>
@@ -1974,22 +2029,23 @@
                 if (pageEl) pageEl.classList.toggle('d-none', p !== pageName);
             });
 
-            const styleMap = {
-                input: { active: 'btn-danger', inactive: 'btn-outline-danger' },
-                summary: { active: 'btn-success', inactive: 'btn-outline-success' },
-                print: { active: 'btn-primary', inactive: 'btn-outline-primary' }
-            };
-
             document.querySelectorAll('.app-nav-btn').forEach(btn => {
                 const p = btn.getAttribute('data-page');
-                const cfg = styleMap[p];
-                if (!cfg) return;
+                const badge = btn.querySelector('.badge');
                 if (p === pageName) {
-                    btn.classList.remove(cfg.inactive);
-                    btn.classList.add(cfg.active);
+                    btn.classList.remove('btn-pmi-outline');
+                    btn.classList.add('btn-pmi');
+                    if (badge) {
+                        badge.classList.remove('bg-danger', 'text-white');
+                        badge.classList.add('bg-white', 'text-danger');
+                    }
                 } else {
-                    btn.classList.remove(cfg.active);
-                    btn.classList.add(cfg.inactive);
+                    btn.classList.remove('btn-pmi');
+                    btn.classList.add('btn-pmi-outline');
+                    if (badge) {
+                        badge.classList.remove('bg-white', 'text-danger');
+                        badge.classList.add('bg-danger', 'text-white');
+                    }
                 }
             });
 
