@@ -379,9 +379,12 @@
             print-color-adjust: exact;
         }
 
-        .print-table tr.spacer-row td {
-            height: 5px;
-            padding: 0;
+        .print-table tr.group-end td {
+            border-bottom: 1.8px solid #000;
+        }
+
+        .print-table tbody tr:not(.group-end):not(.total-row-print) td {
+            border-bottom: 1px solid #adb5bd;
         }
 
         .print-table tr.total-row-print td {
@@ -1464,7 +1467,7 @@
                     setCell(r, 4, officer.percentage, cellCenter, '0');
                     setCell(r, 5, { f: `${ratePerSample}*E${r}%*C${firstRowNum}`, v: officer.salary }, cellRight, currencyFormat);
                     if (oIdx === validOfficers.length - 1) {
-                        setCell(r, 6, { f: `SUM(F${firstRowNum}:F${lastRowNum})`, v: group.totalAmount }, cellRight, currencyFormat);
+                        setCell(r, 6, { f: `SUM(F${firstRowNum}:F${lastRowNum})`, v: group.totalAmount }, { ...cellRight, font: { bold: true } }, currencyFormat);
                     } else {
                         setCell(r, 6, '', cellRight);
                     }
@@ -1572,7 +1575,7 @@
                     setCell(r, 10, { f: `B${entry.dateRow}`, v: entry.dateFormatted }, cellCenter);
                     setCell(r, 11, { f: `F${entry.nominalRow}`, v: entry.salary }, cellRight, currencyFormat);
                     if (isLast) {
-                        setCell(r, 12, { f: `SUM(L${empFirstRow}:L${empLastRow})`, v: empTotal }, cellRight, currencyFormat);
+                        setCell(r, 12, { f: `SUM(L${empFirstRow}:L${empLastRow})`, v: empTotal }, { ...cellRight, font: { bold: true } }, currencyFormat);
                     } else {
                         setCell(r, 12, '', cellRight);
                     }
@@ -1789,19 +1792,19 @@
                 const dateFormatted = group.date ? formatPrintDateFull(group.date) : '';
 
                 validOfficers.forEach((officer, oIdx) => {
+                    const isLastOfficer = oIdx === validOfficers.length - 1;
                     leftBodyHtml += `
-                        <tr>
+                        <tr class="${isLastOfficer ? 'group-end' : ''}">
                             <td class="text-center">${oIdx === 0 ? groupNo : ''}</td>
                             <td class="text-center print-date-cell">${oIdx === 0 ? dateFormatted : ''}</td>
                             <td class="text-center">${oIdx === 0 ? (group.samples || 0) : ''}</td>
                             <td>${officer.name}</td>
                             <td class="text-center">${Math.round(officer.percentage)}</td>
                             <td class="text-end">${formatCurrency(officer.salary)}</td>
-                            <td class="text-end">${oIdx === validOfficers.length - 1 ? formatCurrency(group.totalAmount) : ''}</td>
+                            <td class="text-end"><strong>${isLastOfficer ? formatCurrency(group.totalAmount) : ''}</strong></td>
                         </tr>
                     `;
                 });
-                leftBodyHtml += `<tr class="spacer-row"><td colspan="7"></td></tr>`;
                 groupNo++;
             });
 
@@ -1846,7 +1849,7 @@
                     const ttdAlign = isOdd ? 'text-start' : 'text-end';
 
                     rightBodyHtml += `
-                        <tr>
+                        <tr class="${isLast ? 'group-end' : ''}">
                             <td class="text-center">${isFirst ? empNo : ''}</td>
                             <td>${isFirst ? employee : ''}</td>
                             <td class="text-center print-date-cell">${d.date}</td>
@@ -1856,7 +1859,6 @@
                         </tr>
                     `;
                 });
-                rightBodyHtml += `<tr class="spacer-row"><td colspan="6"></td></tr>`;
                 empNo++;
             });
 
